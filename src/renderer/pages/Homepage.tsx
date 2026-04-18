@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { Card } from "../components/Card.js";
 import { KindBadge, ConfidenceBadge, CitationCount } from "../components/Badges.js";
+import { WatercolorHorizon, WatercolorBloom } from "../components/Watercolor.js";
 import { useOrgStore } from "../store/useOrgStore.js";
 import type { InboxItem, OrgNode } from "../../shared/types.js";
 import "./Homepage.css";
@@ -169,7 +170,10 @@ export const Homepage: React.FC<{ onOpenNode: (id: string) => void }> = ({ onOpe
       </div>
 
       <section className="home__events">
-        <h2 className="home__events-title">最近的 ingest 事件</h2>
+        <div className="home__events-head">
+          <h2 className="home__events-title">最近的 ingest 事件</h2>
+          <WatercolorHorizon className="home__events-horizon" />
+        </div>
         {events.length === 0 ? (
           <EmptyState glyph="∅" text="没有 ingest 日志。" />
         ) : (
@@ -249,12 +253,12 @@ const InboxRow: React.FC<{
 );
 
 const EmptyState: React.FC<{ glyph: string; text: string; hint?: string }> = ({
-  glyph,
+  glyph: _glyph,
   text,
   hint,
 }) => (
   <div className="empty">
-    <span className="empty__glyph">{glyph}</span>
+    <WatercolorBloom />
     <span className="empty__text">{text}</span>
     {hint && <span className="empty__hint">{hint}</span>}
   </div>

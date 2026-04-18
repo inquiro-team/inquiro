@@ -1,4 +1,5 @@
 @import "./tokens.css";
+@import "./watercolor.css";
 
 * {
   box-sizing: border-box;
@@ -12,8 +13,8 @@ body,
 }
 
 body {
-  background: var(--bg-base);
-  color: var(--text-primary);
+  background: var(--paper-base);
+  color: var(--ink-primary);
   font-family: var(--font-body);
   font-size: var(--fs-md);
   line-height: var(--lh-normal);
@@ -22,28 +23,46 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 
-  /* A cool-tinted grain so pure OLED black doesn't feel cold/dead.
-   * Rendered as a tiny SVG noise pattern, barely visible. */
-  background-image: radial-gradient(
-      1200px 600px at 90% -20%,
-      oklch(0.14 0.02 55 / 0.25) 0%,
+  /*
+   * Ambient watercolor wash. Four soft radial gradients in peach / amber /
+   * teal / lavender, placed off-screen so only their diffused edges bleed
+   * into the corners of the viewport. This is the "paper that sat in the
+   * studio next to an open window" effect.
+   */
+  background-image:
+    radial-gradient(
+      1200px 700px at 95% -15%,
+      oklch(0.85 0.12 45 / 0.28) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      900px 600px at -10% 95%,
+      oklch(0.78 0.12 215 / 0.22) 0%,
       transparent 60%
     ),
     radial-gradient(
-      900px 500px at -10% 110%,
-      oklch(0.14 0.02 245 / 0.35) 0%,
-      transparent 55%
+      700px 400px at 110% 105%,
+      oklch(0.78 0.1 310 / 0.16) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      1000px 500px at 8% -20%,
+      oklch(0.9 0.08 75 / 0.24) 0%,
+      transparent 60%
     );
+  background-attachment: fixed;
 }
+
+/* -- Typography ------------------------------------------------------------ */
 
 h1,
 h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  color: var(--text-primary);
+  color: var(--ink-primary);
   margin: 0;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.018em;
   line-height: var(--lh-tight);
   font-weight: 500;
   font-optical-sizing: auto;
@@ -70,14 +89,17 @@ p {
 }
 
 a {
-  color: var(--ember);
-  text-decoration: none;
-  text-underline-offset: 2px;
-  transition: color var(--dur-fast) var(--ease-out);
+  color: var(--w-navy);
+  text-decoration: underline;
+  text-decoration-color: var(--w-peach-wash);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color var(--dur-fast) var(--ease-out),
+    text-decoration-color var(--dur-fast) var(--ease-out);
 }
 a:hover {
-  color: var(--peach);
-  text-decoration: underline;
+  color: var(--w-peach);
+  text-decoration-color: var(--w-peach);
 }
 
 button {
@@ -86,11 +108,11 @@ button {
 }
 
 ::selection {
-  background: var(--ember-wash);
-  color: var(--text-primary);
+  background: var(--w-amber-wash);
+  color: var(--ink-primary);
 }
 
-/* Subtle scrollbar, phosphor-glow ember on hover. */
+/* Paper-tinted scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -99,17 +121,16 @@ button {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-soft);
+  background: var(--border-strong);
   border-radius: 8px;
   border: 2px solid transparent;
   background-clip: padding-box;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--border-strong);
+  background: var(--ink-muted);
   background-clip: padding-box;
 }
 
-/* Reduced motion respect. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -1,56 +1,79 @@
 /*
  * Inquiro design tokens.
  *
- * Theme:  "冷结构里的暖灵魂" — cold structure with warm soul.
- *         Cool-tinted near-black surfaces, warm amber/peach accents.
- *         32-color palette nodded at IGNITION's 16 cool + 16 warm.
+ * Frame:  "paper structure, painterly soul"
+ *         Ivory/cream paper base. Watercolor washes (peach, amber, teal,
+ *         navy, sage, lavender) layered transparently. Ink-dark body text.
+ *         Reference: Monet sea-sunset watercolor on aged sketchbook paper.
  *
  * OKLCH is used throughout for perceptual uniformity. Chroma is reduced at
- * the extremes of lightness to prevent garish high-saturation at near-black
- * or near-white.
+ * the extremes of lightness so pale washes on cream do not blend out and
+ * deep inks do not punch through as pure black.
  */
 
 :root {
-  /* ── surface ramp (cool, slight blue tint toward brand hue 245) ──────── */
-  --bg-base: oklch(0.085 0.006 245);
-  --bg-panel: oklch(0.12 0.007 245);
-  --bg-elevated: oklch(0.16 0.009 240);
-  --bg-overlay: oklch(0.22 0.01 240);
+  /* ── paper surface ramp (warm cream, hue 78-82) ────────────────────── */
+  --paper-base: oklch(0.972 0.014 80);
+  --paper-elevated: oklch(0.985 0.008 78);
+  --paper-raised: oklch(0.995 0.005 78);
+  --paper-sunk: oklch(0.94 0.02 78);
 
-  /* ── borders (tinted, low chroma so they recede) ────────────────────── */
-  --border-soft: oklch(0.28 0.008 240 / 0.5);
-  --border-hair: oklch(0.32 0.008 240 / 0.75);
-  --border-strong: oklch(0.48 0.012 235);
+  /* Subtle tinted paper variants — for hero bands, card gradients */
+  --paper-amber: oklch(0.96 0.04 70);
+  --paper-rose: oklch(0.96 0.03 30);
+  --paper-sage: oklch(0.96 0.025 140);
+  --paper-mist: oklch(0.96 0.025 220);
 
-  /* ── text (warm off-white ramp, hue 55) ─────────────────────────────── */
-  --text-primary: oklch(0.93 0.006 55);
-  --text-secondary: oklch(0.72 0.008 55);
-  --text-muted: oklch(0.52 0.01 50);
-  --text-dim: oklch(0.38 0.012 50);
+  /* ── borders (warm graphite wash, never pure gray) ─────────────────── */
+  --border-hair: oklch(0.92 0.015 65);
+  --border-soft: oklch(0.88 0.02 65);
+  --border-strong: oklch(0.72 0.03 60);
+  --border-ink: oklch(0.4 0.04 250 / 0.3);
 
-  /* ── warm accents ("warm soul") ─────────────────────────────────────── */
-  --ember: oklch(0.78 0.15 55); /* primary warm — ingest success, highlights */
-  --ember-soft: oklch(0.78 0.15 55 / 0.22);
-  --ember-wash: oklch(0.25 0.06 55); /* used for backgrounds */
-  --peach: oklch(0.76 0.13 32); /* secondary warm — hover states */
-  --peach-soft: oklch(0.76 0.13 32 / 0.2);
-  --ochre: oklch(0.68 0.12 80);
+  /* ── text (ink on paper, slightly cool-tinted) ──────────────────────── */
+  --ink-primary: oklch(0.22 0.016 250);
+  --ink-secondary: oklch(0.42 0.02 245);
+  --ink-muted: oklch(0.58 0.018 240);
+  --ink-dim: oklch(0.72 0.018 235);
 
-  /* ── confidence semantic (tuned for dark bg) ────────────────────────── */
-  --conf-high: oklch(0.78 0.13 135); /* olive-sage: verified */
-  --conf-high-wash: oklch(0.78 0.13 135 / 0.14);
-  --conf-med: oklch(0.82 0.15 80); /* warm yellow: probable */
-  --conf-med-wash: oklch(0.82 0.15 80 / 0.14);
-  --conf-low: oklch(0.7 0.14 22); /* dusty rose: uncertain */
-  --conf-low-wash: oklch(0.7 0.14 22 / 0.14);
+  /* ── watercolor accents (sunset + sea palette) ─────────────────────── */
+  --w-peach: oklch(0.7 0.15 45); /* primary warm */
+  --w-peach-wash: oklch(0.7 0.15 45 / 0.18);
+  --w-peach-trace: oklch(0.7 0.15 45 / 0.08);
+  --w-amber: oklch(0.76 0.13 75); /* golden hour */
+  --w-amber-wash: oklch(0.76 0.13 75 / 0.2);
+  --w-rose: oklch(0.72 0.14 25); /* horizon glow */
+  --w-rose-wash: oklch(0.72 0.14 25 / 0.18);
+  --w-teal: oklch(0.58 0.1 215); /* shallow water */
+  --w-teal-wash: oklch(0.58 0.1 215 / 0.18);
+  --w-navy: oklch(0.4 0.08 245); /* deep water, ink blue */
+  --w-navy-wash: oklch(0.4 0.08 245 / 0.15);
+  --w-sage: oklch(0.55 0.1 150); /* grass strokes, trust */
+  --w-sage-wash: oklch(0.55 0.1 150 / 0.18);
+  --w-moss: oklch(0.5 0.07 135);
+  --w-lavender: oklch(0.66 0.08 310); /* twilight sky */
+  --w-lavender-wash: oklch(0.66 0.08 310 / 0.2);
+
+  /* Backwards-compatible alias so old ember references keep working */
+  --ember: var(--w-peach);
+  --ember-wash: var(--w-peach-wash);
+  --ember-soft: var(--w-peach-trace);
+
+  /* ── confidence semantic (sage / amber / rose) ─────────────────────── */
+  --conf-high: var(--w-sage);
+  --conf-high-wash: var(--w-sage-wash);
+  --conf-med: oklch(0.68 0.13 75);
+  --conf-med-wash: oklch(0.68 0.13 75 / 0.2);
+  --conf-low: oklch(0.6 0.15 20);
+  --conf-low-wash: oklch(0.6 0.15 20 / 0.2);
 
   /* ── kind semantic ──────────────────────────────────────────────────── */
-  --kind-entity: oklch(0.72 0.1 230); /* cool steel */
-  --kind-concept: oklch(0.8 0.12 60); /* warm brass */
-  --kind-source: oklch(0.7 0.08 180); /* teal paper */
-  --kind-analysis: oklch(0.74 0.12 310); /* plum ink */
+  --kind-entity: var(--w-navy);
+  --kind-concept: var(--w-amber);
+  --kind-source: var(--w-teal);
+  --kind-analysis: var(--w-lavender);
 
-  /* ── spacing (4pt scale, semantic names) ────────────────────────────── */
+  /* ── spacing (4pt scale) ───────────────────────────────────────────── */
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;
   --sp-3: 0.75rem;
@@ -61,41 +84,54 @@
   --sp-8: 4rem;
   --sp-9: 6rem;
 
-  /* ── fluid type scale (1.25 ratio) ──────────────────────────────────── */
+  /* ── fluid type scale ──────────────────────────────────────────────── */
   --fs-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
   --fs-sm: clamp(0.82rem, 0.8rem + 0.15vw, 0.9rem);
   --fs-md: 0.96rem;
   --fs-lg: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
-  --fs-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
-  --fs-2xl: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem);
-  --fs-3xl: clamp(2.1rem, 1.7rem + 2vw, 3rem);
+  --fs-xl: clamp(1.3rem, 1.2rem + 0.6vw, 1.6rem);
+  --fs-2xl: clamp(1.75rem, 1.5rem + 1vw, 2.3rem);
+  --fs-3xl: clamp(2.3rem, 1.9rem + 2vw, 3.3rem);
 
-  /* ── line-height ────────────────────────────────────────────────────── */
-  --lh-tight: 1.2;
-  --lh-snug: 1.35;
-  --lh-normal: 1.55; /* bumped +0.05 for light-on-dark */
-  --lh-loose: 1.7;
+  /* ── line-height ───────────────────────────────────────────────────── */
+  --lh-tight: 1.15;
+  --lh-snug: 1.3;
+  --lh-normal: 1.55;
+  --lh-loose: 1.72;
 
-  /* ── type families ──────────────────────────────────────────────────── */
+  /* ── type families (unchanged) ─────────────────────────────────────── */
   --font-display: "Literata", "Songti SC", "Source Han Serif", ui-serif, serif;
   --font-body: "Commissioner", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Commit Mono", "SF Mono", ui-monospace, Menlo, monospace;
 
-  /* ── transitions (ease-out exponential for natural deceleration) ────── */
+  /* ── transitions ───────────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
   --dur-fast: 140ms;
   --dur-med: 280ms;
   --dur-slow: 480ms;
 
-  /* ── radius ─────────────────────────────────────────────────────────── */
-  --r-sm: 4px;
-  --r-md: 8px;
-  --r-lg: 12px;
+  /* ── radius ────────────────────────────────────────────────────────── */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 18px;
+  --r-painterly: 22px; /* rounded-square bloom for app-icon-like surfaces */
 
-  /* ── shadow (warm, low-blur, directional) ───────────────────────────── */
-  --shadow-soft: 0 1px 0 0 oklch(0.3 0.01 245 / 0.3);
-  --shadow-ember: 0 0 0 1px var(--ember-soft), 0 0 24px -4px var(--ember-soft);
+  /* ── shadow (paper on paper, soft warm) ────────────────────────────── */
+  --shadow-paper: 0 1px 2px oklch(0.3 0.03 65 / 0.08),
+    0 4px 12px oklch(0.3 0.03 65 / 0.05);
+  --shadow-bloom: 0 0 0 1px var(--w-peach-wash),
+    0 4px 24px -6px var(--w-peach-wash);
 
-  color-scheme: dark;
+  /* ── deprecated but still referenced aliases ───────────────────────── */
+  --bg-base: var(--paper-base);
+  --bg-panel: var(--paper-elevated);
+  --bg-elevated: var(--paper-raised);
+  --bg-overlay: var(--paper-sunk);
+  --text-primary: var(--ink-primary);
+  --text-secondary: var(--ink-secondary);
+  --text-muted: var(--ink-muted);
+  --text-dim: var(--ink-dim);
+
+  color-scheme: light;
 }

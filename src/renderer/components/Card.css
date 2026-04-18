@@ -1,10 +1,6 @@
 /*
- * Card — the single surface primitive. Everything that looks like a card
- * goes through this component. No ad-hoc repetition of box-shadow, radius,
- * padding rules.
- *
- * Do NOT add a colored side stripe (border-left > 1px with accent color).
- * That is the single most recognizable AI-slop motif and is banned.
+ * Card — the single surface primitive. Ivory paper + hairline ring, with
+ * a painterly wash available as tone="warm". No side-stripes, ever.
  */
 
 .card {
@@ -13,12 +9,14 @@
   flex-direction: column;
   gap: var(--sp-4);
   padding: var(--sp-5) var(--sp-5);
-  background: var(--bg-panel);
+  background: var(--paper-elevated);
   border: 1px solid var(--border-soft);
-  border-radius: var(--r-md);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-paper);
   overflow: hidden;
   transition: border-color var(--dur-fast) var(--ease-out),
-    background var(--dur-fast) var(--ease-out);
+    background var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .card--dense {
@@ -26,13 +24,27 @@
   gap: var(--sp-3);
 }
 
+/* Warm tone: soft painterly bloom in the upper-left corner */
 .card--warm {
-  background: linear-gradient(180deg, oklch(0.16 0.02 55 / 0.55), var(--bg-panel));
-  border-color: oklch(0.4 0.04 55 / 0.35);
+  background:
+    radial-gradient(
+      280px 160px at 12% 10%,
+      oklch(0.92 0.08 55 / 0.55) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      220px 140px at 88% 92%,
+      oklch(0.88 0.08 25 / 0.35) 0%,
+      transparent 65%
+    ),
+    var(--paper-elevated);
+  border-color: oklch(0.85 0.04 55);
 }
+
 .card--muted {
-  background: transparent;
-  border-color: var(--border-soft);
+  background: var(--paper-base);
+  border-color: var(--border-hair);
+  box-shadow: none;
 }
 
 .card--clickable {
@@ -40,11 +52,12 @@
 }
 .card--clickable:hover {
   border-color: var(--border-strong);
-  background: var(--bg-elevated);
+  box-shadow: 0 2px 8px oklch(0.3 0.03 65 / 0.08),
+    0 8px 24px oklch(0.3 0.03 65 / 0.06);
 }
 .card--clickable:focus-visible {
-  outline: 2px solid var(--ember);
-  outline-offset: 2px;
+  outline: 2px solid var(--w-peach);
+  outline-offset: 3px;
 }
 
 .card__head {
@@ -64,8 +77,8 @@
 .card__eyebrow {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
   text-transform: uppercase;
 }
 
@@ -73,8 +86,8 @@
   font-family: var(--font-display);
   font-size: var(--fs-lg);
   font-weight: 500;
-  color: var(--text-primary);
-  letter-spacing: -0.015em;
+  color: var(--ink-primary);
+  letter-spacing: -0.018em;
   line-height: var(--lh-snug);
   margin: 0;
 }
@@ -82,22 +95,22 @@
 .card__meta {
   font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  color: var(--text-muted);
+  color: var(--ink-muted);
   white-space: nowrap;
   padding-top: 2px;
 }
 
 .card__body {
   font-size: var(--fs-sm);
-  color: var(--text-secondary);
+  color: var(--ink-secondary);
   line-height: var(--lh-normal);
 }
 
 .card__foot {
   display: flex;
   gap: var(--sp-3);
-  padding-top: var(--sp-2);
-  border-top: 1px solid var(--border-soft);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--border-hair);
   font-size: var(--fs-xs);
-  color: var(--text-muted);
+  color: var(--ink-muted);
 }

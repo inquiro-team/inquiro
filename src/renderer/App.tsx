@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Homepage } from "./pages/Homepage.js";
 import { EchoTerminal } from "./components/EchoTerminal.js";
 import { PianoChime } from "./components/PianoChime.js";
+import { WatercolorDefs } from "./components/Watercolor.js";
 import { useOrgStore, selectNodeById } from "./store/useOrgStore.js";
 import "./App.css";
 
@@ -20,6 +21,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="app">
+      <WatercolorDefs />
       <header className="app__chrome" aria-hidden="true" />
       <main className="app__main">
         {view === "home" && (

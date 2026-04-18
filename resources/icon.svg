@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Inquiro app icon — watercolor sea / sunset on ivory paper.
+  Rounded-square (Apple iOS/macOS icon style). 1024×1024 @ viewBox.
+
+  Composition mirrors the reference image:
+    - warm lavender-grey sky (top third)
+    - peach/amber sun band (mid)
+    - deep navy + teal water (bottom third)
+    - sage strokes at the base horizon
+    - ivory paper bleeding through for breathing room
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <!-- clip everything to the rounded-square Apple icon mask -->
+    <clipPath id="iconMask">
+      <rect x="0" y="0" width="1024" height="1024" rx="224" ry="224" />
+    </clipPath>
+
+    <!-- sky wash -->
+    <radialGradient id="skyWash" cx="70%" cy="20%" r="85%">
+      <stop offset="0%" stop-color="oklch(0.82 0.1 300)" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="oklch(0.78 0.07 280)" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="oklch(0.85 0.02 80)" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- sun/horizon amber-peach band -->
+    <linearGradient id="sunBand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="oklch(0.82 0.12 30)" stop-opacity="0.6" />
+      <stop offset="30%" stop-color="oklch(0.86 0.13 60)" stop-opacity="0.85" />
+      <stop offset="55%" stop-color="oklch(0.88 0.14 80)" stop-opacity="0.85" />
+      <stop offset="78%" stop-color="oklch(0.84 0.12 40)" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="oklch(0.78 0.08 20)" stop-opacity="0.35" />
+    </linearGradient>
+
+    <!-- rose wash on the horizon -->
+    <radialGradient id="horizonBlush" cx="55%" cy="55%" r="40%">
+      <stop offset="0%" stop-color="oklch(0.82 0.15 25)" stop-opacity="0.55" />
+      <stop offset="60%" stop-color="oklch(0.78 0.1 40)" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="oklch(0.85 0.02 80)" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- water depth navy -->
+    <linearGradient id="deepWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="oklch(0.62 0.08 215)" stop-opacity="0.7" />
+      <stop offset="60%" stop-color="oklch(0.45 0.08 235)" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="oklch(0.3 0.06 245)" stop-opacity="0.55" />
+    </linearGradient>
+
+    <!-- shallow teal ripple -->
+    <linearGradient id="shallowWater" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="oklch(0.7 0.1 200)" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="oklch(0.6 0.1 215)" stop-opacity="0.25" />
+    </linearGradient>
+
+    <!-- sage foreground brush -->
+    <linearGradient id="sageBrush" x1="0" y1="0" x2="1" y2="0.2">
+      <stop offset="0%" stop-color="oklch(0.62 0.1 155)" stop-opacity="0.55" />
+      <stop offset="60%" stop-color="oklch(0.55 0.08 135)" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="oklch(0.52 0.08 120)" stop-opacity="0.2" />
+    </linearGradient>
+
+    <!-- watercolor edge filter: turbulence displaces edges so flat regions
+         read as bled pigment, not vector polygons. -->
+    <filter id="bleed" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="2" seed="7" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+    <filter id="bleedSoft" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="noise" />
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G" />
+      <feGaussianBlur stdDeviation="1.2" />
+    </filter>
+    <filter id="paperGrain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="2" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.18   0 0 0 0 0.14   0 0 0 0 0.1   0 0 0 0.15 0" />
+      <feComposite in2="SourceGraphic" operator="in" />
+    </filter>
+  </defs>
+
+  <!-- masked canvas -->
+  <g clip-path="url(#iconMask)">
+    <!-- ivory paper base -->
+    <rect x="0" y="0" width="1024" height="1024" fill="oklch(0.965 0.02 78)" />
+    <!-- paper grain on top of base (very subtle) -->
+    <rect x="0" y="0" width="1024" height="1024" filter="url(#paperGrain)" opacity="0.35" />
+
+    <!-- SKY: lavender-grey wash, upper half -->
+    <g filter="url(#bleedSoft)">
+      <rect x="0" y="0" width="1024" height="620" fill="url(#skyWash)" />
+    </g>
+
+    <!-- SUN BAND: broad peach-amber sweep at the horizon (around y=520) -->
+    <g filter="url(#bleed)" opacity="0.95">
+      <rect x="20" y="470" width="984" height="140" fill="url(#sunBand)" />
+    </g>
+
+    <!-- HORIZON BLUSH: concentrated rose glow right above the water -->
+    <g filter="url(#bleedSoft)">
+      <ellipse cx="560" cy="560" rx="380" ry="70" fill="url(#horizonBlush)" />
+    </g>
+
+    <!-- the actual horizon line: very thin ink streak -->
+    <rect x="60" y="590" width="904" height="2" fill="oklch(0.5 0.08 30)" opacity="0.35" />
+
+    <!-- DEEP WATER: lower third -->
+    <g filter="url(#bleed)" opacity="0.95">
+      <rect x="0" y="600" width="1024" height="350" fill="url(#deepWater)" />
+    </g>
+    <!-- shallow water ripple overlay -->
+    <g filter="url(#bleedSoft)" opacity="0.75">
+      <rect x="0" y="720" width="1024" height="200" fill="url(#shallowWater)" />
+    </g>
+
+    <!-- reflection of sun band in the water -->
+    <g filter="url(#bleed)" opacity="0.45">
+      <rect x="320" y="608" width="420" height="45" fill="url(#sunBand)" />
+    </g>
+    <g filter="url(#bleedSoft)" opacity="0.35">
+      <rect x="380" y="660" width="310" height="28" fill="oklch(0.82 0.12 45)" />
+    </g>
+
+    <!-- SAGE / MOSS: foreground grass-ish strokes at the bottom -->
+    <g filter="url(#bleed)" opacity="0.7">
+      <path d="M -20 900 Q 260 850 520 880 T 1040 890 L 1040 1050 L -20 1050 Z" fill="url(#sageBrush)" />
+    </g>
+    <g filter="url(#bleedSoft)" opacity="0.5">
+      <path d="M 0 950 Q 300 920 600 940 T 1024 945 L 1024 1060 L 0 1060 Z" fill="oklch(0.5 0.08 130)" />
+    </g>
+
+    <!-- a couple of warm brushstroke accents (small clouds / warm dabs) -->
+    <g filter="url(#bleedSoft)" opacity="0.55">
+      <ellipse cx="200" cy="240" rx="180" ry="22" fill="oklch(0.85 0.08 35)" />
+      <ellipse cx="820" cy="140" rx="140" ry="18" fill="oklch(0.82 0.1 30)" />
+      <ellipse cx="160" cy="420" rx="90" ry="14" fill="oklch(0.88 0.06 300)" />
+    </g>
+
+    <!-- a single navy-blue brush stroke in the deep water to echo the
+         painterly reference -->
+    <g filter="url(#bleed)" opacity="0.55">
+      <path d="M 120 820 Q 380 795 640 805 T 960 800" stroke="oklch(0.35 0.1 240)" stroke-width="6" fill="none" stroke-linecap="round" />
+    </g>
+
+    <!-- a single ember brush stroke just under the sun band to give warmth
+         more presence against the water -->
+    <g filter="url(#bleedSoft)" opacity="0.5">
+      <path d="M 320 612 Q 500 608 680 614" stroke="oklch(0.78 0.15 50)" stroke-width="4" fill="none" stroke-linecap="round" />
+    </g>
+  </g>
+
+  <!-- hairline pencil edge for the rounded square (echo of Apple icon style) -->
+  <rect x="1" y="1" width="1022" height="1022" rx="223" ry="223"
+        fill="none" stroke="oklch(0.82 0.02 70)" stroke-width="2" opacity="0.8" />
+</svg>
