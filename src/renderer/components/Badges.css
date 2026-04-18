@@ -1,0 +1,75 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  user-select: none;
+}
+
+.badge__glyph {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+.badge__arrow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+/* kinds — chroma comes from token, never hand-tuned here */
+.badge--kind-entity {
+  border-color: color-mix(in oklab, var(--kind-entity) 55%, transparent);
+  color: var(--kind-entity);
+  background: color-mix(in oklab, var(--kind-entity) 10%, transparent);
+}
+.badge--kind-concept {
+  border-color: color-mix(in oklab, var(--kind-concept) 55%, transparent);
+  color: var(--kind-concept);
+  background: color-mix(in oklab, var(--kind-concept) 10%, transparent);
+}
+.badge--kind-source {
+  border-color: color-mix(in oklab, var(--kind-source) 55%, transparent);
+  color: var(--kind-source);
+  background: color-mix(in oklab, var(--kind-source) 10%, transparent);
+}
+.badge--kind-analysis {
+  border-color: color-mix(in oklab, var(--kind-analysis) 55%, transparent);
+  color: var(--kind-analysis);
+  background: color-mix(in oklab, var(--kind-analysis) 10%, transparent);
+}
+
+/* confidence */
+.badge--conf-high {
+  border-color: color-mix(in oklab, var(--conf-high) 45%, transparent);
+  color: var(--conf-high);
+  background: var(--conf-high-wash);
+}
+.badge--conf-med {
+  border-color: color-mix(in oklab, var(--conf-med) 45%, transparent);
+  color: var(--conf-med);
+  background: var(--conf-med-wash);
+}
+.badge--conf-low {
+  border-color: color-mix(in oklab, var(--conf-low) 45%, transparent);
+  color: var(--conf-low);
+  background: var(--conf-low-wash);
+}
+
+.badge--count {
+  border-color: transparent;
+  color: var(--text-muted);
+  padding: 0;
+  background: transparent;
+  font-size: var(--fs-xs);
+}

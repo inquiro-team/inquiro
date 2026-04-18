@@ -1,0 +1,71 @@
+{
+  "name": "inquiro",
+  "version": "0.1.0",
+  "description": "格物 Inquiro — desktop operating system for meta-learners. Electron GUI over org-mode knowledge graph, harnessed to Claude Code for ingest.",
+  "private": true,
+  "author": "zzzhizhi <i@zzzhizhi.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/inquiro-team/inquiro.git"
+  },
+  "main": "out/main/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "lint": "eslint src --ext .ts,.tsx --max-warnings 0",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\"",
+    "precompute:layout": "tsx scripts/precompute-layout.ts",
+    "dist:mac": "npm run build && electron-builder --mac --arm64",
+    "dist:mac-fast": "electron-builder --mac --arm64 --dir"
+  },
+  "dependencies": {
+    "@blocknote/core": "^0.24.0",
+    "@blocknote/mantine": "^0.24.0",
+    "@blocknote/react": "^0.24.0",
+    "electron-updater": "^6.3.9",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-force-graph-2d": "^1.27.0",
+    "xterm": "^5.3.0",
+    "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@electron-toolkit/preload": "^3.0.1",
+    "@electron-toolkit/utils": "^4.0.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.18",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^34.0.0",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^3.0.0",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  },
+  "build": {
+    "appId": "com.inquiro.app",
+    "productName": "Inquiro",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "out/**/*",
+      "resources/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": ["dmg"],
+      "identity": null
+    },
+    "dmg": {
+      "artifactName": "Inquiro-${version}-arm64.dmg"
+    }
+  }
+}

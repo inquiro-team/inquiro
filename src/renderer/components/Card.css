@@ -1,0 +1,103 @@
+/*
+ * Card — the single surface primitive. Everything that looks like a card
+ * goes through this component. No ad-hoc repetition of box-shadow, radius,
+ * padding rules.
+ *
+ * Do NOT add a colored side stripe (border-left > 1px with accent color).
+ * That is the single most recognizable AI-slop motif and is banned.
+ */
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: var(--sp-5) var(--sp-5);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease-out),
+    background var(--dur-fast) var(--ease-out);
+}
+
+.card--dense {
+  padding: var(--sp-4);
+  gap: var(--sp-3);
+}
+
+.card--warm {
+  background: linear-gradient(180deg, oklch(0.16 0.02 55 / 0.55), var(--bg-panel));
+  border-color: oklch(0.4 0.04 55 / 0.35);
+}
+.card--muted {
+  background: transparent;
+  border-color: var(--border-soft);
+}
+
+.card--clickable {
+  cursor: pointer;
+}
+.card--clickable:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+}
+.card--clickable:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 2px;
+}
+
+.card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.card__titles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.card__eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.card__title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 500;
+  color: var(--text-primary);
+  letter-spacing: -0.015em;
+  line-height: var(--lh-snug);
+  margin: 0;
+}
+
+.card__meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+
+.card__body {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  line-height: var(--lh-normal);
+}
+
+.card__foot {
+  display: flex;
+  gap: var(--sp-3);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--border-soft);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}

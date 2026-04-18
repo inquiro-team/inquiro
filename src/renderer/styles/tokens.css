@@ -1,0 +1,101 @@
+/*
+ * Inquiro design tokens.
+ *
+ * Theme:  "冷结构里的暖灵魂" — cold structure with warm soul.
+ *         Cool-tinted near-black surfaces, warm amber/peach accents.
+ *         32-color palette nodded at IGNITION's 16 cool + 16 warm.
+ *
+ * OKLCH is used throughout for perceptual uniformity. Chroma is reduced at
+ * the extremes of lightness to prevent garish high-saturation at near-black
+ * or near-white.
+ */
+
+:root {
+  /* ── surface ramp (cool, slight blue tint toward brand hue 245) ──────── */
+  --bg-base: oklch(0.085 0.006 245);
+  --bg-panel: oklch(0.12 0.007 245);
+  --bg-elevated: oklch(0.16 0.009 240);
+  --bg-overlay: oklch(0.22 0.01 240);
+
+  /* ── borders (tinted, low chroma so they recede) ────────────────────── */
+  --border-soft: oklch(0.28 0.008 240 / 0.5);
+  --border-hair: oklch(0.32 0.008 240 / 0.75);
+  --border-strong: oklch(0.48 0.012 235);
+
+  /* ── text (warm off-white ramp, hue 55) ─────────────────────────────── */
+  --text-primary: oklch(0.93 0.006 55);
+  --text-secondary: oklch(0.72 0.008 55);
+  --text-muted: oklch(0.52 0.01 50);
+  --text-dim: oklch(0.38 0.012 50);
+
+  /* ── warm accents ("warm soul") ─────────────────────────────────────── */
+  --ember: oklch(0.78 0.15 55); /* primary warm — ingest success, highlights */
+  --ember-soft: oklch(0.78 0.15 55 / 0.22);
+  --ember-wash: oklch(0.25 0.06 55); /* used for backgrounds */
+  --peach: oklch(0.76 0.13 32); /* secondary warm — hover states */
+  --peach-soft: oklch(0.76 0.13 32 / 0.2);
+  --ochre: oklch(0.68 0.12 80);
+
+  /* ── confidence semantic (tuned for dark bg) ────────────────────────── */
+  --conf-high: oklch(0.78 0.13 135); /* olive-sage: verified */
+  --conf-high-wash: oklch(0.78 0.13 135 / 0.14);
+  --conf-med: oklch(0.82 0.15 80); /* warm yellow: probable */
+  --conf-med-wash: oklch(0.82 0.15 80 / 0.14);
+  --conf-low: oklch(0.7 0.14 22); /* dusty rose: uncertain */
+  --conf-low-wash: oklch(0.7 0.14 22 / 0.14);
+
+  /* ── kind semantic ──────────────────────────────────────────────────── */
+  --kind-entity: oklch(0.72 0.1 230); /* cool steel */
+  --kind-concept: oklch(0.8 0.12 60); /* warm brass */
+  --kind-source: oklch(0.7 0.08 180); /* teal paper */
+  --kind-analysis: oklch(0.74 0.12 310); /* plum ink */
+
+  /* ── spacing (4pt scale, semantic names) ────────────────────────────── */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+
+  /* ── fluid type scale (1.25 ratio) ──────────────────────────────────── */
+  --fs-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
+  --fs-sm: clamp(0.82rem, 0.8rem + 0.15vw, 0.9rem);
+  --fs-md: 0.96rem;
+  --fs-lg: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+  --fs-xl: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --fs-2xl: clamp(1.6rem, 1.4rem + 0.9vw, 2.1rem);
+  --fs-3xl: clamp(2.1rem, 1.7rem + 2vw, 3rem);
+
+  /* ── line-height ────────────────────────────────────────────────────── */
+  --lh-tight: 1.2;
+  --lh-snug: 1.35;
+  --lh-normal: 1.55; /* bumped +0.05 for light-on-dark */
+  --lh-loose: 1.7;
+
+  /* ── type families ──────────────────────────────────────────────────── */
+  --font-display: "Literata", "Songti SC", "Source Han Serif", ui-serif, serif;
+  --font-body: "Commissioner", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Commit Mono", "SF Mono", ui-monospace, Menlo, monospace;
+
+  /* ── transitions (ease-out exponential for natural deceleration) ────── */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-fast: 140ms;
+  --dur-med: 280ms;
+  --dur-slow: 480ms;
+
+  /* ── radius ─────────────────────────────────────────────────────────── */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+
+  /* ── shadow (warm, low-blur, directional) ───────────────────────────── */
+  --shadow-soft: 0 1px 0 0 oklch(0.3 0.01 245 / 0.3);
+  --shadow-ember: 0 0 0 1px var(--ember-soft), 0 0 24px -4px var(--ember-soft);
+
+  color-scheme: dark;
+}
