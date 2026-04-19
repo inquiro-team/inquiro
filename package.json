@@ -12,6 +12,7 @@
   "main": "out/main/index.js",
   "type": "module",
   "scripts": {
+    "prepare": "bash scripts/prepare.sh",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json",

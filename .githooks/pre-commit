@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+allowed_re='^(README\.md|\.impeccable\.md)$'
+
+blocked=$(git diff --cached --name-only --diff-filter=ACMR \
+  | { grep -E '\.md$' || true; } \
+  | { grep -vE "$allowed_re" || true; })
+
+if [ -n "$blocked" ]; then
+  echo "pre-commit: markdown changes are restricted to README.md and .impeccable.md" >&2
+  echo "blocked files:" >&2
+  printf '  %s\n' $blocked >&2
+  exit 1
+fi
