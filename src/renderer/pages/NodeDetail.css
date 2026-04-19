@@ -23,7 +23,8 @@
   background: none;
   border: 0;
   cursor: pointer;
-  padding: 6px 0 0;
+  padding: 10px 4px 8px 0;
+  min-height: 36px;
   letter-spacing: 0.05em;
 }
 .node-detail__back:hover {
@@ -76,7 +77,8 @@
 .mode-toggle__btn {
   font-family: var(--font-mono);
   font-size: 11px;
-  padding: 6px 12px;
+  padding: 9px 14px;
+  min-height: 36px;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -98,7 +100,8 @@
   background: var(--accent-coral);
   color: var(--paper);
   border: 1px solid var(--accent-coral);
-  padding: 6px 14px;
+  padding: 9px 16px;
+  min-height: 36px;
   border-radius: 3px;
   cursor: pointer;
   letter-spacing: 0.05em;
@@ -172,10 +175,16 @@
   color: var(--ink);
   background: transparent;
   border: 0;
-  outline: 0;
   resize: vertical;
   white-space: pre;
   tab-size: 2;
+}
+.source-editor:focus {
+  outline: none;
+}
+.source-editor:focus-visible {
+  outline: 2px solid var(--accent-coral);
+  outline-offset: 2px;
 }
 
 .node-detail__sources {
@@ -240,7 +249,8 @@
   color: var(--accent-coral);
   border: 1px solid var(--accent-coral);
   background: color-mix(in srgb, var(--accent-coral) 4%, transparent);
-  padding: 4px 10px;
+  padding: 8px 14px;
+  min-height: 32px;
   border-radius: 3px;
   cursor: pointer;
   letter-spacing: 0.05em;
@@ -293,7 +303,8 @@
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--accent-moss) 30%, transparent);
   border-radius: 3px;
-  padding: 3px 10px;
+  padding: 7px 12px;
+  min-height: 30px;
   cursor: pointer;
   margin-left: auto;
   letter-spacing: 0.05em;

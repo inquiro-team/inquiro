@@ -27,6 +27,8 @@ export const Homepage: React.FC<{
   const [dropActive, setDropActive] = useState(false);
   const [dropBucket, setDropBucket] = useState<string>("drafts");
   const lastFinishedRef = useRef<number | null>(null);
+  const docsCloseRef = useRef<HTMLButtonElement>(null);
+  const docsHeadingId = "docs-dialog-heading";
 
   const buckets = useMemo<Bucket[]>(() => {
     const by = new Map<string, InboxItem[]>();
@@ -49,6 +51,25 @@ export const Homepage: React.FC<{
     const today = new Date().toISOString().slice(0, 10);
     return snapshot.nodes.filter((n) => n.date === today).slice(0, 12);
   }, [snapshot]);
+
+  const header = useMemo(() => {
+    const now = new Date();
+    return { greeting: greetingFor(now), longDate: longDateFor(now) };
+  }, []);
+
+  useEffect(() => {
+    if (!docsOpen) return;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    docsCloseRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDocsOpen(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      prevFocus?.focus?.();
+    };
+  }, [docsOpen]);
 
   useEffect(() => {
     const ts = ingest.lastFinishedAt;
@@ -123,15 +144,16 @@ export const Homepage: React.FC<{
     >
       <header className="page-header">
         <div className="header-left">
-          <h1 className="greeting">{greeting()}</h1>
-          <div className="date">{longDate(new Date())}</div>
+          <h1 className="greeting">{header.greeting}</h1>
+          <div className="date">{header.longDate}</div>
         </div>
         <div className="dropzone-hint">
-          <span className="dropzone-hint__label">拖文件到窗口投入</span>
+          <span className="dropzone-hint__label">投入</span>
           <select
             className="dropzone-hint__select"
             value={dropBucket}
             onChange={(e) => setDropBucket(e.target.value)}
+            aria-label="投递到哪个 raw 子目录"
           >
             <option value="drafts">drafts</option>
             <option value="clips">clips</option>
@@ -287,11 +309,24 @@ export const Homepage: React.FC<{
       </footer>
 
       {docsOpen && (
-        <div className="docs-overlay" onClick={() => setDocsOpen(null)}>
+        <div
+          className="docs-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={docsHeadingId}
+          onClick={() => setDocsOpen(null)}
+        >
           <div className="docs-modal" onClick={(e) => e.stopPropagation()}>
             <div className="docs-modal-head">
-              <span>{docsOpen === "claude" ? "CLAUDE.md" : "README.md"}</span>
-              <button className="docs-close" onClick={() => setDocsOpen(null)}>关闭</button>
+              <span id={docsHeadingId}>{docsOpen === "claude" ? "CLAUDE.md" : "README.md"}</span>
+              <button
+                ref={docsCloseRef}
+                className="docs-close"
+                onClick={() => setDocsOpen(null)}
+                aria-label="关闭文档"
+              >
+                关闭
+              </button>
             </div>
             <div className="docs-modal-body">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
@@ -419,24 +454,19 @@ const EmptyMissions: React.FC = () => (
 
 // ─── helpers ─────────────────────────────────────────────────────
 
-function greeting(): string {
-  const h = new Date().getHours();
-  if (h < 5) return "Still up";
-  if (h < 12) return "Good morning";
-  if (h < 17) return "Good afternoon";
-  if (h < 21) return "Good evening";
-  return "Late hours";
+function greetingFor(d: Date): string {
+  const h = d.getHours();
+  if (h < 5) return "还没睡";
+  if (h < 11) return "早安";
+  if (h < 14) return "午安";
+  if (h < 18) return "下午好";
+  if (h < 23) return "晚安";
+  return "夜深了";
 }
 
-function longDate(d: Date): string {
-  const weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][
-    d.getDay()
-  ];
-  const month = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
-  ][d.getMonth()];
-  return `${weekday}, ${month} ${d.getDate()}, ${d.getFullYear()}`;
+function longDateFor(d: Date): string {
+  const weekday = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+  return `${d.getFullYear()} 年 ${d.getMonth() + 1} 月 ${d.getDate()} 日 · 周${weekday}`;
 }
 
 function fmtSize(bytes: number): string {

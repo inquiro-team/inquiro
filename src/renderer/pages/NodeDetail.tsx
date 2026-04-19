@@ -169,6 +169,7 @@ export const NodeDetail: React.FC<{
             value={sourceDraft}
             spellCheck={false}
             onChange={(e) => setSourceDraft(e.target.value)}
+            aria-label="org 原文编辑"
           />
         )}
       </div>

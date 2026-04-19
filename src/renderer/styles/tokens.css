@@ -41,6 +41,12 @@
 
   --shadow: rgba(42, 33, 28, 0.07);
   --shadow-soft: rgba(42, 33, 28, 0.04);
+  --shadow-strong: rgba(42, 33, 28, 0.22);
+
+  /* ── overlay / toast surfaces (mode-aware) ─────────────────────── */
+  --surface-overlay: rgba(42, 33, 28, 0.38);
+  --toast-bg: #2a211c;
+  --toast-fg: #f5efe4;
 
   /* ── type families ──────────────────────────────────────────────── */
   --font-serif: "Newsreader", "Noto Serif SC", ui-serif, Georgia, serif;
@@ -97,6 +103,11 @@
 
     --shadow: rgba(0, 0, 0, 0.35);
     --shadow-soft: rgba(0, 0, 0, 0.2);
+    --shadow-strong: rgba(0, 0, 0, 0.55);
+
+    --surface-overlay: rgba(0, 0, 0, 0.6);
+    --toast-bg: #3a322a;
+    --toast-fg: #e8ddcb;
 
     --zhu-halo: rgba(208, 136, 114, 0.22);
     --zhu-wash: rgba(208, 136, 114, 0.08);

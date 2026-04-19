@@ -65,7 +65,8 @@
   background: transparent;
   border: 0;
   border-bottom: 1px solid transparent;
-  padding: 6px 10px 5px;
+  padding: 10px 12px 9px;
+  min-height: 36px;
   cursor: pointer;
   letter-spacing: 0.05em;
   transition: color 0.15s, border-color 0.15s;

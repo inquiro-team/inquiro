@@ -108,6 +108,7 @@ export const Chat: React.FC = () => {
             placeholder={empty ? predictive : "问下一题…"}
             rows={empty ? 3 : 1}
             spellCheck={false}
+            aria-label="问库对话输入"
           />
           <div className="chat__composer-row">
             <div className="chat__hint">

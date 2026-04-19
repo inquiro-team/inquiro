@@ -46,7 +46,8 @@
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--accent-coral) 35%, transparent);
   border-radius: 3px;
-  padding: 5px 12px;
+  padding: 8px 14px;
+  min-height: 32px;
   cursor: pointer;
   letter-spacing: 0.05em;
 }
@@ -360,7 +361,8 @@
   color: var(--paper);
   background: var(--ink);
   border: 1px solid var(--ink);
-  padding: 6px 16px;
+  padding: 9px 18px;
+  min-height: 36px;
   border-radius: 999px;
   cursor: pointer;
   letter-spacing: 0.04em;
@@ -392,9 +394,10 @@
   color: var(--ink);
   background: transparent;
   border: 1px solid var(--warm-gray);
-  padding: 6px 14px;
-  border-radius: 999px;
+  padding: 9px 16px;
+  min-height: 34px;
   cursor: pointer;
+  border-radius: 999px;
   transition: border-color 0.15s, color 0.15s, background 0.15s;
 }
 .chat__suggest-chip:hover {
