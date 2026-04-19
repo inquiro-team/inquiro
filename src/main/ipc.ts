@@ -3,12 +3,15 @@ import { join } from "node:path";
 import { existsSync, watch } from "node:fs";
 import { homedir } from "node:os";
 import { buildSnapshot } from "@shared/orgParser.js";
-import { writeNodeBody, type BNBlock, blocksToOrg } from "@shared/orgSerializer.js";
+import { writeNodeBody, blocksToOrg, type BNBlock } from "@shared/orgSerializer.js";
 import { parseSummaryLog, recentEvents } from "@shared/summaryLog.js";
 import { findOrgRoot, runIngest } from "./ingest-adapter.js";
 import { scanInbox } from "./inbox-scan.js";
-import { checkClaude } from "./claude-check.js";
-import { IPC } from "@shared/types.js";
+import { createVault, dropFiles, seedIfMissing } from "./vault.js";
+import { scanAgenda } from "./agenda-scan.js";
+import { runCode } from "./exec-runner.js";
+import { runChat, abortChat } from "./chat-runner.js";
+import { IPC, type ChatTurn } from "@shared/types.js";
 
 let orgRoot: string | null = null;
 let watcherStarted = false;
@@ -18,9 +21,8 @@ function defaultOrgRoot(): string | null {
   return existsSync(join(candidate, "summary.org")) ? candidate : null;
 }
 
-async function resolveOrgRoot(mainWindow: BrowserWindow): Promise<string | null> {
+async function resolveOrgRootAuto(): Promise<string | null> {
   if (orgRoot && existsSync(join(orgRoot, "summary.org"))) return orgRoot;
-
   const fromCwd = findOrgRoot(app.getPath("home"));
   if (fromCwd) {
     orgRoot = fromCwd;
@@ -31,13 +33,18 @@ async function resolveOrgRoot(mainWindow: BrowserWindow): Promise<string | null>
     orgRoot = guess;
     return orgRoot;
   }
-  // Ask the user.
-  const res = await dialog.showOpenDialog(mainWindow, {
+  return null;
+}
+
+async function pickRoot(win: BrowserWindow): Promise<string | null> {
+  const res = await dialog.showOpenDialog(win, {
     title: "选择你的 org 目录",
-    properties: ["openDirectory"],
+    properties: ["openDirectory", "createDirectory"],
   });
   if (res.canceled || res.filePaths.length === 0) return null;
   orgRoot = res.filePaths[0];
+  // If the chosen dir lacks core files, seed them so subsequent loads work.
+  seedIfMissing(orgRoot);
   return orgRoot;
 }
 
@@ -53,28 +60,54 @@ function ensureWatcher(win: BrowserWindow): void {
         win.webContents.send(IPC.ORG_CHANGED, [name]);
       });
     } catch {
-      // best-effort; fsevents on macOS is flaky
+      // best-effort
     }
   }
 }
 
 export function registerIpc(getMainWindow: () => BrowserWindow | null): void {
-  ipcMain.handle(IPC.CLAUDE_CHECK, async () => checkClaude());
-
   ipcMain.handle(IPC.ORG_LOAD, async () => {
     const win = getMainWindow();
     if (!win) throw new Error("no main window");
-    const root = await resolveOrgRoot(win);
-    if (!root) throw new Error("no org root selected");
-
+    const auto = await resolveOrgRootAuto();
+    if (!auto) {
+      // Signal to the renderer that onboarding is needed.
+      throw new Error("NO_ORG_ROOT");
+    }
     const targets = ["entities.org", "concepts.org", "sources.org", "analyses.org"]
-      .map((name) => join(root, name))
+      .map((name) => join(auto, name))
       .filter((p) => existsSync(p));
 
-    const snapshot = buildSnapshot(root, targets);
+    const snapshot = buildSnapshot(auto, targets);
     ensureWatcher(win);
     return snapshot;
   });
+
+  ipcMain.handle(IPC.ORG_PICK_ROOT, async () => {
+    const win = getMainWindow();
+    if (!win) return null;
+    const picked = await pickRoot(win);
+    if (picked) ensureWatcher(win);
+    return picked;
+  });
+
+  ipcMain.handle(IPC.ORG_CREATE_VAULT, async (_e, path: string) => {
+    const res = createVault(path);
+    if (res.ok) {
+      orgRoot = path;
+      const win = getMainWindow();
+      if (win) ensureWatcher(win);
+    }
+    return res;
+  });
+
+  ipcMain.handle(
+    IPC.ORG_DROP_FILES,
+    async (_e, args: { bucket: string; files: Array<{ name: string; data: ArrayBuffer }> }) => {
+      if (!orgRoot) return { copied: 0, paths: [] };
+      return dropFiles(orgRoot, args.bucket, args.files);
+    },
+  );
 
   ipcMain.handle(IPC.INBOX_SCAN, async () => {
     if (!orgRoot) return [];
@@ -91,7 +124,6 @@ export function registerIpc(getMainWindow: () => BrowserWindow | null): void {
     if (!orgRoot) throw new Error("no org root");
     const win = getMainWindow();
     if (!win) throw new Error("no main window");
-
     const { runId } = runIngest({
       orgRoot,
       files,
@@ -107,12 +139,39 @@ export function registerIpc(getMainWindow: () => BrowserWindow | null): void {
       if (!orgRoot) return { ok: false, reason: "no org root" };
       const abs = join(orgRoot, args.file);
       if (!existsSync(abs)) return { ok: false, reason: `not found: ${abs}` };
-      // Render BlockNote blocks to org body text, then write with backup+roundtrip.
       const newBody = blocksToOrg(args.blocks);
-      const result = writeNodeBody(abs, args.nodeId, newBody);
-      return result;
+      return writeNodeBody(abs, args.nodeId, newBody);
     },
   );
+
+  ipcMain.handle(IPC.AGENDA_SCAN, async () => {
+    if (!orgRoot) return [];
+    return scanAgenda(orgRoot);
+  });
+
+  ipcMain.handle(IPC.EXEC_RUN, async (_e, args: { lang: string; code: string }) => {
+    return runCode(args.lang, args.code);
+  });
+
+  ipcMain.handle(
+    IPC.CHAT_ASK,
+    async (_e, args: { askId: string; history: ChatTurn[]; question: string }) => {
+      if (!orgRoot) throw new Error("no org root");
+      const win = getMainWindow();
+      if (!win) throw new Error("no main window");
+      runChat({
+        orgRoot,
+        askId: args.askId,
+        history: args.history,
+        question: args.question,
+        onEvent: (ev) => win.webContents.send(IPC.CHAT_STREAM, ev),
+      });
+    },
+  );
+
+  ipcMain.handle(IPC.CHAT_ABORT, async (_e, askId: string) => {
+    abortChat(askId);
+  });
 }
 
 export function getOrgRoot(): string | null {

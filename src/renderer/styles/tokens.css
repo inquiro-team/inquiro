@@ -1,79 +1,55 @@
 /*
  * Inquiro design tokens.
  *
- * Frame:  "paper structure, painterly soul"
- *         Ivory/cream paper base. Watercolor washes (peach, amber, teal,
- *         navy, sage, lavender) layered transparently. Ink-dark body text.
- *         Reference: Monet sea-sunset watercolor on aged sketchbook paper.
+ * Aesthetic: 暖灵魂 · 宁静隽永. Not冲劲,not punchy 多巴胺.
+ * Warm cream paper base; ink tinted toward dark sepia (never pure black);
+ * accents are low-saturation dopamine pulled toward warmth: coral,
+ * peach, mauve, moss, dusk. No cool slate.
  *
- * OKLCH is used throughout for perceptual uniformity. Chroma is reduced at
- * the extremes of lightness so pale washes on cream do not blend out and
- * deep inks do not punch through as pure black.
+ * Type: Cormorant Garamond (display/brand/numbers),
+ *       Newsreader (body serif + long reading),
+ *       IBM Plex Mono (code, metadata, micro),
+ *       Noto Serif SC (中文).
  */
 
 :root {
-  /* ── paper surface ramp (warm cream, hue 78-82) ────────────────────── */
-  --paper-base: oklch(0.972 0.014 80);
-  --paper-elevated: oklch(0.985 0.008 78);
-  --paper-raised: oklch(0.995 0.005 78);
-  --paper-sunk: oklch(0.94 0.02 78);
+  /* ── ink on paper ───────────────────────────────────────────────── */
+  --ink: #2a211c;             /* warm dark sepia, not black */
+  --paper: #f5efe4;           /* cream, slightly creamier than tab-out */
+  --paper-raised: #fbf7ec;    /* card bg — a shade lighter than paper */
+  --paper-sunk: #eee7d8;      /* pressed surface */
+  --warm-gray: #ddd3c2;       /* hairline borders */
+  --muted: #968978;           /* secondary text on paper */
+  --muted-soft: #bcb1a0;      /* tertiary text */
+  --card-bg: var(--paper-raised);
 
-  /* Subtle tinted paper variants — for hero bands, card gradients */
-  --paper-amber: oklch(0.96 0.04 70);
-  --paper-rose: oklch(0.96 0.03 30);
-  --paper-sage: oklch(0.96 0.025 140);
-  --paper-mist: oklch(0.96 0.025 220);
+  /* ── 低饱和多巴胺 accents (all hues warm-leaning) ───────────────── */
+  --accent-coral: #c07362;    /* primary warm signal — softer than amber */
+  --accent-peach: #d39a76;    /* secondary warm */
+  --accent-moss: #7a8c64;     /* sage pulled toward olive/moss */
+  --accent-mauve: #9a7a8e;    /* dusty purple, twilight */
+  --accent-dusk: #6a7a7c;     /* muted teal-grey, the only cool accent */
 
-  /* ── borders (warm graphite wash, never pure gray) ─────────────────── */
-  --border-hair: oklch(0.92 0.015 65);
-  --border-soft: oklch(0.88 0.02 65);
-  --border-strong: oklch(0.72 0.03 60);
-  --border-ink: oklch(0.4 0.04 250 / 0.3);
+  --status-active: var(--accent-moss);
+  --status-cooling: var(--accent-peach);
+  --status-abandoned: var(--accent-coral);
 
-  /* ── text (ink on paper, slightly cool-tinted) ──────────────────────── */
-  --ink-primary: oklch(0.22 0.016 250);
-  --ink-secondary: oklch(0.42 0.02 245);
-  --ink-muted: oklch(0.58 0.018 240);
-  --ink-dim: oklch(0.72 0.018 235);
+  /* ── signal (朱 — kept but toned down for this aesthetic) ───────── */
+  --zhu: var(--accent-coral);
+  --zhu-halo: rgba(192, 115, 98, 0.22);
+  --zhu-wash: rgba(192, 115, 98, 0.06);
 
-  /* ── watercolor accents (sunset + sea palette) ─────────────────────── */
-  --w-peach: oklch(0.7 0.15 45); /* primary warm */
-  --w-peach-wash: oklch(0.7 0.15 45 / 0.18);
-  --w-peach-trace: oklch(0.7 0.15 45 / 0.08);
-  --w-amber: oklch(0.76 0.13 75); /* golden hour */
-  --w-amber-wash: oklch(0.76 0.13 75 / 0.2);
-  --w-rose: oklch(0.72 0.14 25); /* horizon glow */
-  --w-rose-wash: oklch(0.72 0.14 25 / 0.18);
-  --w-teal: oklch(0.58 0.1 215); /* shallow water */
-  --w-teal-wash: oklch(0.58 0.1 215 / 0.18);
-  --w-navy: oklch(0.4 0.08 245); /* deep water, ink blue */
-  --w-navy-wash: oklch(0.4 0.08 245 / 0.15);
-  --w-sage: oklch(0.55 0.1 150); /* grass strokes, trust */
-  --w-sage-wash: oklch(0.55 0.1 150 / 0.18);
-  --w-moss: oklch(0.5 0.07 135);
-  --w-lavender: oklch(0.66 0.08 310); /* twilight sky */
-  --w-lavender-wash: oklch(0.66 0.08 310 / 0.2);
+  --shadow: rgba(42, 33, 28, 0.07);
+  --shadow-soft: rgba(42, 33, 28, 0.04);
 
-  /* Backwards-compatible alias so old ember references keep working */
-  --ember: var(--w-peach);
-  --ember-wash: var(--w-peach-wash);
-  --ember-soft: var(--w-peach-trace);
+  /* ── type families ──────────────────────────────────────────────── */
+  --font-serif: "Newsreader", "Noto Serif SC", ui-serif, Georgia, serif;
+  --font-display: "Cormorant Garamond", "Newsreader", "Noto Serif SC", ui-serif, serif;
+  --font-cn: "Noto Serif SC", "Newsreader", ui-serif, serif;
+  --font-body: "Newsreader", "Noto Serif SC", ui-serif, Georgia, serif;
+  --font-mono: "IBM Plex Mono", "Commit Mono", "SF Mono", ui-monospace, Menlo, monospace;
 
-  /* ── confidence semantic (sage / amber / rose) ─────────────────────── */
-  --conf-high: var(--w-sage);
-  --conf-high-wash: var(--w-sage-wash);
-  --conf-med: oklch(0.68 0.13 75);
-  --conf-med-wash: oklch(0.68 0.13 75 / 0.2);
-  --conf-low: oklch(0.6 0.15 20);
-  --conf-low-wash: oklch(0.6 0.15 20 / 0.2);
-
-  /* ── kind semantic ──────────────────────────────────────────────────── */
-  --kind-entity: var(--w-navy);
-  --kind-concept: var(--w-amber);
-  --kind-source: var(--w-teal);
-  --kind-analysis: var(--w-lavender);
-
-  /* ── spacing (4pt scale) ───────────────────────────────────────────── */
+  /* ── spacing (4pt) ──────────────────────────────────────────────── */
   --sp-1: 0.25rem;
   --sp-2: 0.5rem;
   --sp-3: 0.75rem;
@@ -82,56 +58,47 @@
   --sp-6: 2rem;
   --sp-7: 3rem;
   --sp-8: 4rem;
-  --sp-9: 6rem;
 
-  /* ── fluid type scale ──────────────────────────────────────────────── */
-  --fs-xs: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
-  --fs-sm: clamp(0.82rem, 0.8rem + 0.15vw, 0.9rem);
-  --fs-md: 0.96rem;
-  --fs-lg: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
-  --fs-xl: clamp(1.3rem, 1.2rem + 0.6vw, 1.6rem);
-  --fs-2xl: clamp(1.75rem, 1.5rem + 1vw, 2.3rem);
-  --fs-3xl: clamp(2.3rem, 1.9rem + 2vw, 3.3rem);
-
-  /* ── line-height ───────────────────────────────────────────────────── */
-  --lh-tight: 1.15;
-  --lh-snug: 1.3;
-  --lh-normal: 1.55;
-  --lh-loose: 1.72;
-
-  /* ── type families (unchanged) ─────────────────────────────────────── */
-  --font-display: "Literata", "Songti SC", "Source Han Serif", ui-serif, serif;
-  --font-body: "Commissioner", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Commit Mono", "SF Mono", ui-monospace, Menlo, monospace;
-
-  /* ── transitions ───────────────────────────────────────────────────── */
+  /* ── transitions ───────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
-  --dur-fast: 140ms;
-  --dur-med: 280ms;
-  --dur-slow: 480ms;
 
-  /* ── radius ────────────────────────────────────────────────────────── */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 18px;
-  --r-painterly: 22px; /* rounded-square bloom for app-icon-like surfaces */
+  /* ── compat aliases (residual references keep resolving) ───────── */
+  --paper-base: var(--paper);
+  --paper-elevated: var(--card-bg);
+  --ink-primary: var(--ink);
+  --ink-secondary: var(--muted);
+  --ink-muted: var(--muted);
+  --ink-hair: var(--warm-gray);
+  --border-hair: var(--warm-gray);
+  --accent-amber: var(--accent-peach);
+  --accent-sage: var(--accent-moss);
+  --accent-slate: var(--accent-dusk);
+  --accent-rose: var(--accent-coral);
 
-  /* ── shadow (paper on paper, soft warm) ────────────────────────────── */
-  --shadow-paper: 0 1px 2px oklch(0.3 0.03 65 / 0.08),
-    0 4px 12px oklch(0.3 0.03 65 / 0.05);
-  --shadow-bloom: 0 0 0 1px var(--w-peach-wash),
-    0 4px 24px -6px var(--w-peach-wash);
+  color-scheme: light dark;
+}
 
-  /* ── deprecated but still referenced aliases ───────────────────────── */
-  --bg-base: var(--paper-base);
-  --bg-panel: var(--paper-elevated);
-  --bg-elevated: var(--paper-raised);
-  --bg-overlay: var(--paper-sunk);
-  --text-primary: var(--ink-primary);
-  --text-secondary: var(--ink-secondary);
-  --text-muted: var(--ink-muted);
-  --text-dim: var(--ink-dim);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e8ddcb;
+    --paper: #1c1612;
+    --paper-raised: #24201a;
+    --paper-sunk: #161210;
+    --warm-gray: #332d25;
+    --muted: #9a8f7e;
+    --muted-soft: #655c50;
+    --card-bg: var(--paper-raised);
 
-  color-scheme: light;
+    --accent-coral: #d08872;
+    --accent-peach: #d9a585;
+    --accent-moss: #8a9c72;
+    --accent-mauve: #a98ca0;
+    --accent-dusk: #7c8d90;
+
+    --shadow: rgba(0, 0, 0, 0.35);
+    --shadow-soft: rgba(0, 0, 0, 0.2);
+
+    --zhu-halo: rgba(208, 136, 114, 0.22);
+    --zhu-wash: rgba(208, 136, 114, 0.08);
+  }
 }

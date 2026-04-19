@@ -1,88 +1,89 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Chat } from "./pages/Chat.js";
 import { Homepage } from "./pages/Homepage.js";
-import { EchoTerminal } from "./components/EchoTerminal.js";
-import { PianoChime } from "./components/PianoChime.js";
-import { WatercolorDefs } from "./components/Watercolor.js";
+import { NodeDetail } from "./pages/NodeDetail.js";
+import { Onboarding } from "./pages/Onboarding.js";
+import { Agenda } from "./pages/Agenda.js";
 import { useOrgStore, selectNodeById } from "./store/useOrgStore.js";
 import "./App.css";
 
-type View = "home" | "node";
+type View = "chat" | "files" | "node" | "agenda";
 
 export const App: React.FC = () => {
   const bootstrap = useOrgStore((s) => s.bootstrap);
   const setSelected = useOrgStore((s) => s.setSelected);
   const selectedId = useOrgStore((s) => s.selectedNodeId);
   const selected = useOrgStore(selectNodeById(selectedId));
-  const [view, setView] = useState<View>("home");
+  const rootStatus = useOrgStore((s) => s.rootStatus);
+  const [view, setView] = useState<View>("chat");
 
   useEffect(() => {
     void bootstrap();
   }, [bootstrap]);
 
+  const onOpenNode = useCallback(
+    (id: string) => {
+      setSelected(id);
+      setView("node");
+    },
+    [setSelected],
+  );
+
+  const onBackFromNode = useCallback(() => {
+    setSelected(null);
+    setView("files");
+  }, [setSelected]);
+
+  if (rootStatus === "missing") {
+    return (
+      <div className="app">
+        <header className="app__chrome" aria-hidden />
+        <main className="app__main">
+          <Onboarding />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="app">
-      <WatercolorDefs />
-      <header className="app__chrome" aria-hidden="true" />
-      <main className="app__main">
-        {view === "home" && (
-          <Homepage
-            onOpenNode={(id) => {
-              setSelected(id);
-              setView("node");
-            }}
-          />
-        )}
-        {view === "node" && selected && (
-          <NodeDetail
-            node={selected}
-            onBack={() => {
+      <header className="app__chrome" aria-hidden />
+      <nav className="app__nav">
+        <div className="app__brand">
+          <span className="app__brand-dot" aria-hidden />
+          <span className="app__brand-name">Inquiro</span>
+          <span className="app__brand-han">格物</span>
+        </div>
+        <div className="app__nav-links">
+          <button
+            className={"app__nav-btn" + (view === "chat" ? " active" : "")}
+            onClick={() => setView("chat")}
+          >
+            问库
+          </button>
+          <button
+            className={"app__nav-btn" + (view === "files" || view === "node" ? " active" : "")}
+            onClick={() => {
               setSelected(null);
-              setView("home");
+              setView("files");
             }}
-          />
-        )}
+          >
+            文件
+          </button>
+          <button
+            className={"app__nav-btn" + (view === "agenda" ? " active" : "")}
+            onClick={() => setView("agenda")}
+          >
+            日程
+          </button>
+        </div>
+      </nav>
+      <main className="app__main">
+        {view === "chat" && <Chat />}
+        {view === "files" && <Homepage onOpenNode={onOpenNode} />}
+        {view === "node" && selected && <NodeDetail node={selected} onBack={onBackFromNode} />}
+        {view === "agenda" && <Agenda onBack={() => setView("files")} />}
       </main>
-      <EchoTerminal />
-      <PianoChime />
     </div>
   );
 };
-
-// Minimal read-only NodeDetail for v0.1 bootstrap. BlockNote editor is
-// planned for the P1 phase; this keeps the navigation working today.
-const NodeDetail: React.FC<{
-  node: ReturnType<typeof useOrgStore.getState>["snapshot"] extends null
-    ? never
-    : NonNullable<ReturnType<typeof useOrgStore.getState>["snapshot"]>["nodes"][number];
-  onBack: () => void;
-}> = ({ node, onBack }) => (
-  <div className="node-detail">
-    <button className="node-detail__back" onClick={onBack}>
-      ← 返回
-    </button>
-    <header className="node-detail__head">
-      <span className="node-detail__kind">{node.kind}</span>
-      <h1 className="node-detail__title">{node.title}</h1>
-      <p className="node-detail__meta">
-        {node.date ?? "—"} · {node.file.split("/").pop()}:{node.line}
-      </p>
-    </header>
-    <article className="node-detail__body">
-      <pre>{node.rawBody}</pre>
-    </article>
-    {node.sources.length > 0 && (
-      <aside className="node-detail__sources">
-        <h3>来源</h3>
-        <ul>
-          {node.sources.map((s, i) => (
-            <li key={i}>
-              <code>{s.path}</code>
-              {s.section && <em> § {s.section}</em>}
-              <span className="node-detail__conf">{s.confidence}</span>
-            </li>
-          ))}
-        </ul>
-      </aside>
-    )}
-  </div>
-);

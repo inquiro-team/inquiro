@@ -1,5 +1,15 @@
 import { contextBridge, ipcRenderer } from "electron";
-import { IPC, type InquiroAPI, type InboxItem, type IngestEvent, type IngestProgress, type OrgSnapshot, type ClaudeCheck } from "../shared/types.js";
+import {
+  IPC,
+  type InquiroAPI,
+  type InboxItem,
+  type IngestEvent,
+  type IngestProgress,
+  type OrgSnapshot,
+  type ExecResult,
+  type AgendaItem,
+  type ChatStreamEvent,
+} from "../shared/types.js";
 
 const api: InquiroAPI = {
   org: {
@@ -10,6 +20,9 @@ const api: InquiroAPI = {
       ipcRenderer.on(IPC.ORG_CHANGED, listener);
       return () => ipcRenderer.off(IPC.ORG_CHANGED, listener);
     },
+    pickRoot: () => ipcRenderer.invoke(IPC.ORG_PICK_ROOT) as Promise<string | null>,
+    createVault: (path) => ipcRenderer.invoke(IPC.ORG_CREATE_VAULT, path),
+    dropFiles: (args) => ipcRenderer.invoke(IPC.ORG_DROP_FILES, args),
   },
   inbox: {
     scan: () => ipcRenderer.invoke(IPC.INBOX_SCAN) as Promise<InboxItem[]>,
@@ -30,11 +43,24 @@ const api: InquiroAPI = {
       return () => ipcRenderer.off(IPC.INGEST_PROGRESS, listener);
     },
   },
-  claude: {
-    check: () => ipcRenderer.invoke(IPC.CLAUDE_CHECK) as Promise<ClaudeCheck>,
-  },
   summary: {
     recent: (days) => ipcRenderer.invoke(IPC.SUMMARY_LOG, days ?? 7) as Promise<IngestEvent[]>,
+  },
+  exec: {
+    run: (args) => ipcRenderer.invoke(IPC.EXEC_RUN, args) as Promise<ExecResult>,
+  },
+  agenda: {
+    scan: () => ipcRenderer.invoke(IPC.AGENDA_SCAN) as Promise<AgendaItem[]>,
+  },
+  chat: {
+    ask: (args) => ipcRenderer.invoke(IPC.CHAT_ASK, args) as Promise<void>,
+    abort: (askId) => ipcRenderer.invoke(IPC.CHAT_ABORT, askId) as Promise<void>,
+    onStream: (handler) => {
+      const listener = (_e: Electron.IpcRendererEvent, payload: ChatStreamEvent) =>
+        handler(payload);
+      ipcRenderer.on(IPC.CHAT_STREAM, listener);
+      return () => ipcRenderer.off(IPC.CHAT_STREAM, listener);
+    },
   },
 };
 

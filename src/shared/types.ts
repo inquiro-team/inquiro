@@ -88,31 +88,62 @@ export interface IngestProgress {
   error?: string;
 }
 
-export interface ClaudeCheck {
-  installed: boolean;
-  version?: string;
-  authError?: string;
-}
-
 /** IPC channel names — keep in one place so main + preload stay in sync. */
 export const IPC = {
   ORG_LOAD: "inquiro:org:load",
   ORG_CHANGED: "inquiro:org:changed",
   ORG_WRITE: "inquiro:org:write",
+  ORG_PICK_ROOT: "inquiro:org:pickRoot",
+  ORG_CREATE_VAULT: "inquiro:org:createVault",
+  ORG_DROP_FILES: "inquiro:org:dropFiles",
   INBOX_SCAN: "inquiro:inbox:scan",
   INGEST_RUN: "inquiro:ingest:run",
   INGEST_STDOUT: "inquiro:ingest:stdout",
   INGEST_PROGRESS: "inquiro:ingest:progress",
-  CLAUDE_CHECK: "inquiro:claude:check",
   SUMMARY_LOG: "inquiro:summary:log",
+  EXEC_RUN: "inquiro:exec:run",
+  AGENDA_SCAN: "inquiro:agenda:scan",
+  CHAT_ASK: "inquiro:chat:ask",
+  CHAT_STREAM: "inquiro:chat:stream",
+  CHAT_ABORT: "inquiro:chat:abort",
 } as const;
+
+/** A single turn in an ongoing chat — user message or assistant reply. */
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+  at: number;
+}
+
+/**
+ * Streaming event emitted while claude is producing an answer.
+ *  - "start"  marks the beginning of a new assistant turn
+ *  - "chunk"  carries a piece of stdout text to append
+ *  - "done"   claude exited 0, assistant turn is final
+ *  - "error"  spawn failed or exit != 0
+ */
+export type ChatStreamEvent =
+  | { askId: string; phase: "start" }
+  | { askId: string; phase: "chunk"; text: string }
+  | { askId: string; phase: "done" }
+  | { askId: string; phase: "error"; error: string };
 
 /** Renderer-side API exposed by preload contextBridge. */
 export interface InquiroAPI {
   org: {
     load: () => Promise<OrgSnapshot>;
-    write: (args: { file: string; nodeId: string; body: string }) => Promise<{ ok: boolean; backup?: string }>;
+    write: (args: {
+      file: string;
+      nodeId: string;
+      blocks: unknown[];
+    }) => Promise<{ ok: boolean; backup?: string; reason?: string }>;
     onChanged: (handler: (files: string[]) => void) => () => void;
+    pickRoot: () => Promise<string | null>;
+    createVault: (path: string) => Promise<{ ok: boolean; reason?: string }>;
+    dropFiles: (args: {
+      bucket: string;
+      files: Array<{ name: string; data: ArrayBuffer }>;
+    }) => Promise<{ copied: number; paths: string[] }>;
   };
   inbox: {
     scan: () => Promise<InboxItem[]>;
@@ -122,12 +153,39 @@ export interface InquiroAPI {
     onStdout: (handler: (runId: string, chunk: string) => void) => () => void;
     onProgress: (handler: (p: IngestProgress) => void) => () => void;
   };
-  claude: {
-    check: () => Promise<ClaudeCheck>;
-  };
   summary: {
     recent: (days?: number) => Promise<IngestEvent[]>;
   };
+  exec: {
+    run: (args: { lang: string; code: string }) => Promise<ExecResult>;
+  };
+  agenda: {
+    scan: () => Promise<AgendaItem[]>;
+  };
+  chat: {
+    ask: (args: { askId: string; history: ChatTurn[]; question: string }) => Promise<void>;
+    abort: (askId: string) => Promise<void>;
+    onStream: (handler: (e: ChatStreamEvent) => void) => () => void;
+  };
+}
+
+/** Result of sandboxed code execution (from a NodeDetail code block). */
+export interface ExecResult {
+  ok: boolean;
+  stdout: string;
+  stderr: string;
+  exitCode: number | null;
+  durationMs: number;
+}
+
+/** A TODO/NEXT/WAITING/DONE entry extracted from any .org file. */
+export interface AgendaItem {
+  file: string;
+  line: number;
+  state: string;
+  title: string;
+  scheduled?: string;
+  deadline?: string;
 }
 
 declare global {

@@ -1,276 +1,346 @@
-import React, { useMemo } from "react";
-import { Card } from "../components/Card.js";
-import { KindBadge, ConfidenceBadge, CitationCount } from "../components/Badges.js";
-import { WatercolorHorizon, WatercolorBloom } from "../components/Watercolor.js";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useOrgStore } from "../store/useOrgStore.js";
 import type { InboxItem, OrgNode } from "../../shared/types.js";
 import "./Homepage.css";
 
-export const Homepage: React.FC<{ onOpenNode: (id: string) => void }> = ({ onOpenNode }) => {
-  const { snapshot, inbox, events, claude, ingest, runIngest } = useOrgStore();
+type BarTone = "active" | "amber" | "neutral";
 
-  const todayNodes = useMemo(() => {
-    if (!snapshot) return [] as OrgNode[];
+interface Bucket {
+  name: string;
+  items: InboxItem[];
+  tone: BarTone;
+}
+
+export const Homepage: React.FC<{
+  onOpenNode?: (id: string) => void;
+}> = ({ onOpenNode }) => {
+  const { snapshot, inbox, events, ingest, runIngest, refreshInbox } = useOrgStore();
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const [toast, setToast] = useState<string | null>(null);
+  const [fadingBucket, setFadingBucket] = useState<string | null>(null);
+  const [dropActive, setDropActive] = useState(false);
+  const [dropBucket, setDropBucket] = useState<string>("drafts");
+  const lastFinishedRef = useRef<number | null>(null);
+
+  const buckets = useMemo<Bucket[]>(() => {
+    const by = new Map<string, InboxItem[]>();
+    inbox.forEach((item) => {
+      const list = by.get(item.bucket) ?? [];
+      list.push(item);
+      by.set(item.bucket, list);
+    });
+    return Array.from(by.entries())
+      .map<Bucket>(([name, items]) => ({
+        name,
+        items: items.slice().sort((a, b) => b.size - a.size),
+        tone: items.some((i) => i.status === "new") ? "active" : "amber",
+      }))
+      .sort((a, b) => b.items.length - a.items.length);
+  }, [inbox]);
+
+  const todayNodes = useMemo<OrgNode[]>(() => {
+    if (!snapshot) return [];
     const today = new Date().toISOString().slice(0, 10);
-    return snapshot.nodes
-      .filter((n) => n.date === today)
-      .slice(0, 8);
+    return snapshot.nodes.filter((n) => n.date === today).slice(0, 12);
   }, [snapshot]);
 
-  const topCited = useMemo(() => {
-    if (!snapshot) return [] as Array<OrgNode & { inDegree: number }>;
-    return snapshot.stats.topCited
-      .slice(0, 5)
-      .map(({ id, inDegree }) => {
-        const node = snapshot.nodes.find((n) => n.id === id);
-        return node ? { ...node, inDegree } : null;
-      })
-      .filter((x): x is OrgNode & { inDegree: number } => Boolean(x));
-  }, [snapshot]);
+  useEffect(() => {
+    const ts = ingest.lastFinishedAt;
+    if (ts == null) return;
+    if (lastFinishedRef.current === ts) return;
+    lastFinishedRef.current = ts;
+    const added = ingest.lastAdded;
+    setToast(added > 0 ? `格完 · +${added} 节点` : "格完");
+    const prog = ingest.progress;
+    if (prog && prog.files.length > 0) {
+      const firstFile = prog.files[0];
+      const rel = firstFile ? firstFile.split("/")[1] : null;
+      if (rel) {
+        setFadingBucket(rel);
+        window.setTimeout(() => setFadingBucket(null), 900);
+      }
+    }
+    const h = window.setTimeout(() => setToast(null), 2600);
+    return () => window.clearTimeout(h);
+  }, [ingest.lastFinishedAt, ingest.lastAdded, ingest.progress]);
 
-  const islands = useMemo(() => {
-    if (!snapshot) return [] as OrgNode[];
-    return snapshot.stats.islandIds
-      .slice(0, 6)
-      .map((id) => snapshot.nodes.find((n) => n.id === id))
-      .filter((x): x is OrgNode => Boolean(x));
-  }, [snapshot]);
+  const ingestBusy = Boolean(ingest.activeRunId);
 
-  const claudeReady = claude?.installed && !claude?.authError;
+  const totalInbox = inbox.length;
+  const totalNodes = snapshot?.stats.totalNodes ?? 0;
+  const totalEdges = snapshot?.stats.totalEdges ?? 0;
+  const recentIngests = events.length;
+
+  const toggleChecked = (id: string) => {
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const onDragOver = (e: React.DragEvent) => {
+    if (e.dataTransfer.types.includes("Files")) {
+      e.preventDefault();
+      setDropActive(true);
+    }
+  };
+  const onDragLeave = (e: React.DragEvent) => {
+    if (e.currentTarget === e.target) setDropActive(false);
+  };
+  const onDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    setDropActive(false);
+    const list = Array.from(e.dataTransfer.files ?? []);
+    if (list.length === 0) return;
+    try {
+      const files = await Promise.all(
+        list.map(async (f) => ({ name: f.name, data: await f.arrayBuffer() })),
+      );
+      const res = await window.inquiro.org.dropFiles({ bucket: dropBucket, files });
+      setToast(res.copied > 0 ? `收到 · ${res.copied} 份落到 raw/${dropBucket}/` : "落地失败");
+      void refreshInbox();
+      window.setTimeout(() => setToast(null), 2600);
+    } catch (err) {
+      setToast("落地失败:" + (err as Error).message);
+      window.setTimeout(() => setToast(null), 2800);
+    }
+  };
 
   return (
-    <div className="home">
-      {!claudeReady && <ClaudeBanner claude={claude} />}
-
-      <header className="home__hero">
-        <div className="home__hero-left">
-          <span className="home__eyebrow">inquiro · {fmtDate(new Date())}</span>
-          <h1 className="home__title">
-            <span className="home__ge">格</span>物
-            <span className="home__by">的今日仪表盘</span>
-          </h1>
-          <p className="home__blurb">
-            {snapshot
-              ? `${snapshot.stats.totalNodes} 个节点 · ${snapshot.stats.totalEdges} 条交叉引用 · ${events.length} 次 ingest (近两周)`
-              : "正在加载你的知识库..."}
-          </p>
+    <div
+      className={"container" + (dropActive ? " container--drop-active" : "")}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+    >
+      <header className="page-header">
+        <div className="header-left">
+          <h1 className="greeting">{greeting()}</h1>
+          <div className="date">{longDate(new Date())}</div>
         </div>
-        <aside className="home__hero-right">
-          <StatTile label="实体" value={snapshot?.stats.byKind.entity ?? 0} kind="entity" />
-          <StatTile label="概念" value={snapshot?.stats.byKind.concept ?? 0} kind="concept" />
-          <StatTile label="源摘要" value={snapshot?.stats.byKind.source ?? 0} kind="source" />
-          <StatTile label="分析" value={snapshot?.stats.byKind.analysis ?? 0} kind="analysis" />
-        </aside>
+        <div className="dropzone-hint">
+          <span className="dropzone-hint__label">拖文件到窗口投入</span>
+          <select
+            className="dropzone-hint__select"
+            value={dropBucket}
+            onChange={(e) => setDropBucket(e.target.value)}
+          >
+            <option value="drafts">drafts</option>
+            <option value="clips">clips</option>
+            <option value="plaud">plaud</option>
+            <option value="researches">researches</option>
+            <option value="repos">repos</option>
+          </select>
+        </div>
       </header>
 
-      <div className="home__grid">
-        <Card
-          eyebrow="今日生长"
-          title="图谱新增的节点"
-          meta={snapshot ? `${todayNodes.length} 项` : ""}
-          tone="warm"
-        >
-          {todayNodes.length === 0 ? (
-            <EmptyState
-              glyph="✶"
-              text="今天还没有新节点。"
-              hint="从右边的 ingest inbox 拉一条进来,看它在图谱上长出新的连线。"
-            />
-          ) : (
-            <ul className="node-list">
-              {todayNodes.map((n) => (
-                <NodeRow key={n.id} node={n} onClick={() => onOpenNode(n.id)} />
-              ))}
-            </ul>
-          )}
-        </Card>
+      <div className="dashboard-columns">
+        <div className="active-section">
+          <div className="section-header">
+            <h2>要格的</h2>
+            <div className="section-line" />
+            <div className="section-count">
+              {totalInbox > 0 ? `${totalInbox} 项 · ${buckets.length} 堆` : "收件箱空"}
+            </div>
+          </div>
 
-        <Card
-          eyebrow="ingest inbox"
-          title="待消化的原材料"
-          meta={`${inbox.length} 项`}
-          footer={
-            inbox.length > 0 && (
-              <button
-                className="btn btn--ember"
-                disabled={!claudeReady || Boolean(ingest.activeRunId)}
-                onClick={() => {
-                  const first = inbox[0];
-                  if (first) void runIngest([first.relPath]);
-                }}
-              >
-                {ingest.activeRunId ? "agent 正在格物..." : "格下一条"}
-              </button>
-            )
-          }
-        >
-          {inbox.length === 0 ? (
-            <EmptyState
-              glyph="✓"
-              text="收件箱空了。"
-              hint="把 Plaud 录音、剪藏、草稿扔到 ~/org/raw/ 任意子目录,它会自动浮上来。"
-            />
+          {buckets.length === 0 ? (
+            <EmptyMissions />
           ) : (
-            <ul className="inbox-list">
-              {inbox.slice(0, 6).map((item) => (
-                <InboxRow
-                  key={item.relPath}
-                  item={item}
-                  disabled={!claudeReady || Boolean(ingest.activeRunId)}
-                  onIngest={() => void runIngest([item.relPath])}
+            <div className="missions">
+              {buckets.map((b) => (
+                <BucketCard
+                  key={b.name}
+                  bucket={b}
+                  fading={fadingBucket === b.name}
+                  disabled={ingestBusy}
+                  onIngestOne={(rel) => void runIngest([rel])}
+                  onIngestAll={() => void runIngest(b.items.map((i) => i.relPath))}
                 />
               ))}
-            </ul>
+            </div>
           )}
-        </Card>
-
-        <Card
-          eyebrow="引力"
-          title="本周被引用最多"
-          meta={`${topCited.length} 项`}
-        >
-          {topCited.length === 0 ? (
-            <EmptyState glyph="↯" text="还没有足够的交叉引用。" />
-          ) : (
-            <ol className="cited-list">
-              {topCited.map((n) => (
-                <li key={n.id}>
-                  <button className="cited-row" onClick={() => onOpenNode(n.id)}>
-                    <span className="cited-row__title">{n.title}</span>
-                    <span className="cited-row__inDegree">
-                      <CitationCount n={n.inDegree} />
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
-
-        <Card
-          eyebrow="孤岛"
-          title="零连线的节点"
-          meta={`${snapshot?.stats.islandIds.length ?? 0} 项`}
-        >
-          {islands.length === 0 ? (
-            <EmptyState glyph="○" text="没有孤岛,图谱彼此连通。" />
-          ) : (
-            <ul className="islands">
-              {islands.map((n) => (
-                <li key={n.id}>
-                  <button className="island-row" onClick={() => onOpenNode(n.id)}>
-                    <KindBadge kind={n.kind} />
-                    <span className="island-row__title">{n.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
-
-      <section className="home__events">
-        <div className="home__events-head">
-          <h2 className="home__events-title">最近的 ingest 事件</h2>
-          <WatercolorHorizon className="home__events-horizon" />
         </div>
-        {events.length === 0 ? (
-          <EmptyState glyph="∅" text="没有 ingest 日志。" />
-        ) : (
-          <ul className="events">
-            {events.slice(0, 8).map((e, i) => (
-              <li key={`${e.date}-${i}`} className="events__row">
-                <time className="events__date">{e.date}</time>
-                <span className="events__title">{e.title}</span>
-                <span className="events__delta">
-                  {e.added > 0 && <em className="events__add">+{e.added}</em>}
-                  {e.modified > 0 && <em className="events__mod">~{e.modified}</em>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-    </div>
-  );
-};
 
-// ── subcomponents ──────────────────────────────────────────────────────────
+        <div className="deferred-column">
+          <div className="section-header">
+            <h2>今日生长</h2>
+            <div className="section-line" />
+            <div className="section-count">{todayNodes.length} 个节点</div>
+          </div>
 
-const ClaudeBanner: React.FC<{ claude: ReturnType<typeof useOrgStore.getState>["claude"] }> = ({
-  claude,
-}) => {
-  const msg = !claude
-    ? "正在检测 claude CLI..."
-    : !claude.installed
-      ? "未检测到 claude CLI。请先安装:npm i -g @anthropic-ai/claude-code"
-      : claude.authError
-        ? `claude 已装但未登录。运行 claude login。(${claude.authError.slice(0, 100)})`
-        : "";
-  return (
-    <div className="claude-banner" role="alert">
-      <span className="claude-banner__dot" />
-      {msg}
-    </div>
-  );
-};
+          {todayNodes.length === 0 ? (
+            <div className="deferred-empty">今天还没有新节点。</div>
+          ) : (
+            <div className="deferred-list">
+              {todayNodes.map((n) => (
+                <DeferredItem
+                  key={n.id}
+                  node={n}
+                  checked={checked.has(n.id)}
+                  onToggle={() => toggleChecked(n.id)}
+                  onOpen={() => onOpenNode?.(n.id)}
+                />
+              ))}
+            </div>
+          )}
 
-const StatTile: React.FC<{ label: string; value: number; kind: string }> = ({ label, value, kind }) => (
-  <div className={`stat stat--${kind}`}>
-    <span className="stat__value">{value}</span>
-    <span className="stat__label">{label}</span>
-  </div>
-);
-
-const NodeRow: React.FC<{ node: OrgNode; onClick: () => void }> = ({ node, onClick }) => (
-  <li>
-    <button className="node-row" onClick={onClick}>
-      <div className="node-row__head">
-        <KindBadge kind={node.kind} />
-        {node.confidence && <ConfidenceBadge confidence={node.confidence} />}
-        <span className="node-row__title">{node.title}</span>
+          {snapshot && snapshot.stats.islandIds.length > 0 && (
+            <div className="deferred-archive">
+              <div className="archive-toggle">
+                <span>孤岛</span>
+                <span className="archive-count">{snapshot.stats.islandIds.length}</span>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-      <p className="node-row__preview">{node.preview}</p>
-    </button>
-  </li>
-);
 
-const InboxRow: React.FC<{
-  item: InboxItem;
-  disabled: boolean;
-  onIngest: () => void;
-}> = ({ item, disabled, onIngest }) => (
-  <li className="inbox-row">
-    <div className="inbox-row__body">
-      <span className="inbox-row__bucket">{item.bucket}</span>
-      <span className="inbox-row__name">{prettyName(item.relPath)}</span>
-      <span className="inbox-row__size">{fmtSize(item.size)}</span>
+      <footer className="page-footer">
+        <div className="footer-stats">
+          <Stat num={totalNodes} label="节点" />
+          <Stat num={totalEdges} label="交叉引用" />
+          <Stat num={recentIngests} label="近两周 ingest" />
+        </div>
+      </footer>
+
+      {toast && (
+        <div className="toast" role="status" aria-live="polite">
+          <span className="toast-dot" />
+          {toast}
+        </div>
+      )}
     </div>
-    <button className="btn btn--ghost btn--sm" disabled={disabled} onClick={onIngest}>
-      格它
-    </button>
-  </li>
-);
+  );
+};
 
-const EmptyState: React.FC<{ glyph: string; text: string; hint?: string }> = ({
-  glyph: _glyph,
-  text,
-  hint,
-}) => (
-  <div className="empty">
-    <WatercolorBloom />
-    <span className="empty__text">{text}</span>
-    {hint && <span className="empty__hint">{hint}</span>}
+// ─── subcomponents ───────────────────────────────────────────────
+
+const BucketCard: React.FC<{
+  bucket: Bucket;
+  fading: boolean;
+  disabled: boolean;
+  onIngestOne: (relPath: string) => void;
+  onIngestAll: () => void;
+}> = ({ bucket, fading, disabled, onIngestOne, onIngestAll }) => {
+  const barClass =
+    bucket.tone === "active"
+      ? "has-active-bar"
+      : bucket.tone === "amber"
+        ? "has-amber-bar"
+        : "has-neutral-bar";
+  return (
+    <article className={`mission-card ${barClass}${fading ? " fading" : ""}`}>
+      <div className="mission-top">
+        <span className="mission-name">{bucket.name}</span>
+        <span className={`mission-tag ${bucket.tone === "active" ? "active" : "cooling"}`}>
+          {bucket.items.length}
+        </span>
+      </div>
+      <div className="mission-summary">待格的原材料</div>
+      <div className="mission-pages">
+        {bucket.items.slice(0, 8).map((item) => (
+          <div key={item.relPath} className="page-chip">
+            <span className="chip-favicon" aria-hidden>◦</span>
+            <span className="chip-text">{prettyName(item.relPath)}</span>
+            <span className="chip-meta">{fmtSize(item.size)}</span>
+            <div className="chip-actions">
+              <button
+                className="chip-action chip-close"
+                disabled={disabled}
+                onClick={() => onIngestOne(item.relPath)}
+                title="格它"
+                aria-label="格它"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        ))}
+        {bucket.items.length > 8 && (
+          <div className="page-chip-overflow">+ {bucket.items.length - 8} 个更多</div>
+        )}
+      </div>
+      <div className="actions">
+        <button className="action-btn close-tabs" disabled={disabled} onClick={onIngestAll}>
+          格完这堆 ({bucket.items.length})
+        </button>
+      </div>
+    </article>
+  );
+};
+
+const DeferredItem: React.FC<{
+  node: OrgNode;
+  checked: boolean;
+  onToggle: () => void;
+  onOpen: () => void;
+}> = ({ node, checked, onToggle, onOpen }) => (
+  <div className={`deferred-item${checked ? " checked" : ""}`}>
+    <input
+      type="checkbox"
+      className="deferred-checkbox"
+      checked={checked}
+      onChange={onToggle}
+    />
+    <div className="deferred-info">
+      <button className="deferred-title" onClick={onOpen} type="button">
+        {node.title}
+      </button>
+      <div className="deferred-meta">
+        <span>{node.kind}</span>
+        {node.confidence && <span>· {node.confidence}</span>}
+        {node.xrefs.length > 0 && <span>· {node.xrefs.length} 条引用</span>}
+      </div>
+    </div>
   </div>
 );
 
-// ── helpers ────────────────────────────────────────────────────────────────
+const Stat: React.FC<{ num: number; label: string }> = ({ num, label }) => (
+  <div className="stat">
+    <div className="stat-num">{num}</div>
+    <div className="stat-label">{label}</div>
+  </div>
+);
 
-function fmtDate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${dd}`;
+const EmptyMissions: React.FC = () => (
+  <div className="missions-empty-state">
+    <div className="empty-checkmark" aria-hidden>
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+      </svg>
+    </div>
+    <div className="empty-title">收件箱空了。</div>
+    <div className="empty-subtitle">
+      把 Plaud 录音、剪藏、草稿扔到 ~/org/raw/,它会自动浮上来。
+    </div>
+  </div>
+);
+
+// ─── helpers ─────────────────────────────────────────────────────
+
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 5) return "Still up";
+  if (h < 12) return "Good morning";
+  if (h < 17) return "Good afternoon";
+  if (h < 21) return "Good evening";
+  return "Late hours";
+}
+
+function longDate(d: Date): string {
+  const weekday = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][
+    d.getDay()
+  ];
+  const month = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+  ][d.getMonth()];
+  return `${weekday}, ${month} ${d.getDate()}, ${d.getFullYear()}`;
 }
 
 function fmtSize(bytes: number): string {
