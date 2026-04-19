@@ -148,9 +148,95 @@
   font-size: 16px;
   line-height: 1.72;
   color: var(--ink);
-  white-space: pre-wrap;
   word-wrap: break-word;
 }
+.msg__body--prose > *:first-child { margin-top: 0; }
+.msg__body--prose > *:last-child { margin-bottom: 0; }
+.msg__body--prose p { margin: 0 0 12px; }
+.msg__body--prose h1,
+.msg__body--prose h2,
+.msg__body--prose h3,
+.msg__body--prose h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.2px;
+  line-height: 1.3;
+  margin: 18px 0 8px;
+}
+.msg__body--prose h1 { font-size: 24px; }
+.msg__body--prose h2 { font-size: 20px; }
+.msg__body--prose h3 { font-size: 17px; }
+.msg__body--prose h4 { font-size: 15px; }
+.msg__body--prose ul,
+.msg__body--prose ol {
+  margin: 0 0 12px;
+  padding-left: 22px;
+}
+.msg__body--prose li { margin: 4px 0; }
+.msg__body--prose li > p { margin: 0 0 4px; }
+.msg__body--prose blockquote {
+  margin: 10px 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid color-mix(in srgb, var(--accent-moss) 55%, transparent);
+  color: var(--muted);
+  font-style: italic;
+}
+.msg__body--prose code {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--ink);
+}
+.msg__body--prose pre {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border: 1px solid var(--warm-gray);
+  border-radius: 6px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  overflow-x: auto;
+}
+.msg__body--prose pre code {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  font-size: inherit;
+}
+.msg__body--prose a {
+  color: var(--accent-coral);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.msg__body--prose a:hover { filter: brightness(1.15); }
+.msg__body--prose hr {
+  border: 0;
+  border-top: 1px solid var(--warm-gray);
+  margin: 16px 0;
+}
+.msg__body--prose table {
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 14px;
+  width: 100%;
+}
+.msg__body--prose th,
+.msg__body--prose td {
+  border: 1px solid var(--warm-gray);
+  padding: 6px 10px;
+  text-align: left;
+}
+.msg__body--prose th {
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+  font-weight: 600;
+}
+.msg__body--prose strong { font-weight: 600; color: var(--ink); }
+.msg__body--prose em { font-style: italic; }
 
 .msg__caret {
   display: inline-block;

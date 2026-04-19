@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useOrgStore } from "../store/useOrgStore.js";
 import "./Chat.css";
 
@@ -164,7 +166,14 @@ const MessageBlock: React.FC<{
     <div className={"msg msg--assistant" + (streaming ? " msg--streaming" : "")}>
       <div className="msg__who">格物</div>
       <div className="msg__body msg__body--prose">
-        {content}
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          components={{
+            a: ({ node, ...props }) => <a {...props} target="_blank" rel="noreferrer" />,
+          }}
+        >
+          {content}
+        </ReactMarkdown>
         {streaming && <span className="msg__caret" aria-hidden />}
       </div>
     </div>

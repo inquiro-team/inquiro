@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { useOrgStore } from "../store/useOrgStore.js";
 import type { InboxItem, OrgNode } from "../../shared/types.js";
 import "./Homepage.css";
@@ -15,6 +17,10 @@ export const Homepage: React.FC<{
   onOpenNode?: (id: string) => void;
 }> = ({ onOpenNode }) => {
   const { snapshot, inbox, events, ingest, runIngest, refreshInbox } = useOrgStore();
+  const inboxQueue = useOrgStore((s) => s.inboxQueue);
+  const feeds = useOrgStore((s) => s.feeds);
+  const docs = useOrgStore((s) => s.docs);
+  const [docsOpen, setDocsOpen] = useState<"claude" | "readme" | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [toast, setToast] = useState<string | null>(null);
   const [fadingBucket, setFadingBucket] = useState<string | null>(null);
@@ -132,6 +138,7 @@ export const Homepage: React.FC<{
             <option value="plaud">plaud</option>
             <option value="researches">researches</option>
             <option value="repos">repos</option>
+            <option value="repowiki">repowiki</option>
           </select>
         </div>
       </header>
@@ -198,13 +205,102 @@ export const Homepage: React.FC<{
         </div>
       </div>
 
+      <section className="peripheral-strip">
+        <div className="peripheral-card">
+          <div className="peripheral-head">
+            <span className="peripheral-title">ingest 队列</span>
+            <span className="peripheral-count">{inboxQueue.length}</span>
+          </div>
+          {inboxQueue.length === 0 ? (
+            <div className="peripheral-empty">inbox.org 空</div>
+          ) : (
+            <ul className="peripheral-list">
+              {inboxQueue.slice(0, 6).map((q) => (
+                <li key={q.line} className={`peripheral-item queue-${q.state.toLowerCase()}`}>
+                  <span className="queue-state">{q.state}</span>
+                  <span className="queue-title" title={q.source ?? ""}>{q.title}</span>
+                </li>
+              ))}
+              {inboxQueue.length > 6 && (
+                <li className="peripheral-more">+ {inboxQueue.length - 6}</li>
+              )}
+            </ul>
+          )}
+        </div>
+
+        <div className="peripheral-card">
+          <div className="peripheral-head">
+            <span className="peripheral-title">订阅源</span>
+            <span className="peripheral-count">{feeds.length}</span>
+          </div>
+          {feeds.length === 0 ? (
+            <div className="peripheral-empty">elfeed.org 空</div>
+          ) : (
+            <ul className="peripheral-list">
+              {feeds.slice(0, 6).map((f) => (
+                <li key={f.line} className="peripheral-item feed-item">
+                  <span className="feed-section">{f.subsection || f.section}</span>
+                  <a className="feed-url" href={f.url} target="_blank" rel="noreferrer" title={f.url}>
+                    {prettyFeedUrl(f.url)}
+                  </a>
+                </li>
+              ))}
+              {feeds.length > 6 && (
+                <li className="peripheral-more">+ {feeds.length - 6}</li>
+              )}
+            </ul>
+          )}
+        </div>
+
+        <div className="peripheral-card">
+          <div className="peripheral-head">
+            <span className="peripheral-title">项目文档</span>
+          </div>
+          <div className="peripheral-docs">
+            <button
+              className="doc-link"
+              disabled={!docs.claudeMd}
+              onClick={() => setDocsOpen("claude")}
+            >
+              CLAUDE.md
+            </button>
+            <button
+              className="doc-link"
+              disabled={!docs.readme}
+              onClick={() => setDocsOpen("readme")}
+            >
+              README.md
+            </button>
+          </div>
+        </div>
+      </section>
+
       <footer className="page-footer">
         <div className="footer-stats">
           <Stat num={totalNodes} label="节点" />
           <Stat num={totalEdges} label="交叉引用" />
           <Stat num={recentIngests} label="近两周 ingest" />
+          {snapshot && snapshot.stats.totalIndexedIds > totalNodes && (
+            <Stat num={snapshot.stats.totalIndexedIds} label="索引 ID" />
+          )}
         </div>
       </footer>
+
+      {docsOpen && (
+        <div className="docs-overlay" onClick={() => setDocsOpen(null)}>
+          <div className="docs-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="docs-modal-head">
+              <span>{docsOpen === "claude" ? "CLAUDE.md" : "README.md"}</span>
+              <button className="docs-close" onClick={() => setDocsOpen(null)}>关闭</button>
+            </div>
+            <div className="docs-modal-body">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {docsOpen === "claude" ? (docs.claudeMd ?? "") : (docs.readme ?? "")}
+              </ReactMarkdown>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
@@ -356,4 +452,15 @@ function prettyName(rel: string): string {
     .replace(/__\w+\.(org|md|txt)$/, "")
     .replace(/\.(org|md|txt)$/, "")
     .replace(/-/g, " ");
+}
+
+function prettyFeedUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "");
+    const last = u.pathname.split("/").filter(Boolean).pop() ?? "";
+    return last ? `${host} · ${last.slice(0, 32)}` : host;
+  } catch {
+    return url.slice(0, 48);
+  }
 }

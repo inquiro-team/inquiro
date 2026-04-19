@@ -11,6 +11,13 @@ import { createVault, dropFiles, seedIfMissing } from "./vault.js";
 import { scanAgenda } from "./agenda-scan.js";
 import { runCode } from "./exec-runner.js";
 import { runChat, abortChat } from "./chat-runner.js";
+import {
+  scanJournal,
+  scanInboxQueue,
+  scanFeeds,
+  loadDocs,
+  loadKnownIds,
+} from "./aux-scan.js";
 import { IPC, type ChatTurn } from "@shared/types.js";
 
 let orgRoot: string | null = null;
@@ -79,6 +86,8 @@ export function registerIpc(getMainWindow: () => BrowserWindow | null): void {
       .filter((p) => existsSync(p));
 
     const snapshot = buildSnapshot(auto, targets);
+    const knownIds = loadKnownIds(auto);
+    snapshot.stats.totalIndexedIds = Math.max(knownIds.size, snapshot.stats.totalNodes);
     ensureWatcher(win);
     return snapshot;
   });
@@ -171,6 +180,26 @@ export function registerIpc(getMainWindow: () => BrowserWindow | null): void {
 
   ipcMain.handle(IPC.CHAT_ABORT, async (_e, askId: string) => {
     abortChat(askId);
+  });
+
+  ipcMain.handle(IPC.JOURNAL_SCAN, async () => {
+    if (!orgRoot) return [];
+    return scanJournal(orgRoot);
+  });
+
+  ipcMain.handle(IPC.INBOX_QUEUE_SCAN, async () => {
+    if (!orgRoot) return [];
+    return scanInboxQueue(orgRoot);
+  });
+
+  ipcMain.handle(IPC.FEEDS_SCAN, async () => {
+    if (!orgRoot) return [];
+    return scanFeeds(orgRoot);
+  });
+
+  ipcMain.handle(IPC.DOCS_LOAD, async () => {
+    if (!orgRoot) return { claudeMd: null, readme: null };
+    return loadDocs(orgRoot);
   });
 }
 

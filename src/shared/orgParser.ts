@@ -229,6 +229,7 @@ export function buildSnapshot(orgRoot: string, files: string[]): OrgSnapshot {
       byKind,
       islandIds,
       topCited,
+      totalIndexedIds: all.length,
     },
   };
 }

@@ -4,10 +4,11 @@ import { Homepage } from "./pages/Homepage.js";
 import { NodeDetail } from "./pages/NodeDetail.js";
 import { Onboarding } from "./pages/Onboarding.js";
 import { Agenda } from "./pages/Agenda.js";
+import { Journal } from "./pages/Journal.js";
 import { useOrgStore, selectNodeById } from "./store/useOrgStore.js";
 import "./App.css";
 
-type View = "chat" | "files" | "node" | "agenda";
+type View = "chat" | "files" | "node" | "agenda" | "journal";
 
 export const App: React.FC = () => {
   const bootstrap = useOrgStore((s) => s.bootstrap);
@@ -71,6 +72,12 @@ export const App: React.FC = () => {
             文件
           </button>
           <button
+            className={"app__nav-btn" + (view === "journal" ? " active" : "")}
+            onClick={() => setView("journal")}
+          >
+            日志
+          </button>
+          <button
             className={"app__nav-btn" + (view === "agenda" ? " active" : "")}
             onClick={() => setView("agenda")}
           >
@@ -83,6 +90,7 @@ export const App: React.FC = () => {
         {view === "files" && <Homepage onOpenNode={onOpenNode} />}
         {view === "node" && selected && <NodeDetail node={selected} onBack={onBackFromNode} />}
         {view === "agenda" && <Agenda onBack={() => setView("files")} />}
+        {view === "journal" && <Journal />}
       </main>
     </div>
   );

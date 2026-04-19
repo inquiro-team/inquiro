@@ -12,7 +12,9 @@ export function scanAgenda(orgRoot: string): AgendaItem[] {
   const out: AgendaItem[] = [];
   let entries: string[] = [];
   try {
-    entries = readdirSync(orgRoot).filter((n) => n.endsWith(".org"));
+    entries = readdirSync(orgRoot).filter(
+      (n) => n.endsWith(".org") && n !== "inbox.org",
+    );
   } catch {
     return out;
   }

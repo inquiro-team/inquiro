@@ -11,7 +11,7 @@ const SEED_FILES: Record<string, string> = {
     "# Inquiro 知识库\n\n本目录是个人终身学习者的 org-mode 知识库。使用 `ingest` CLI 消化 raw/ 目录下的原材料。\n",
 };
 
-const RAW_SUBDIRS = ["drafts", "clips", "plaud", "researches", "repos"];
+const RAW_SUBDIRS = ["drafts", "clips", "plaud", "researches", "repos", "repowiki"];
 
 export function createVault(path: string): { ok: boolean; reason?: string } {
   try {

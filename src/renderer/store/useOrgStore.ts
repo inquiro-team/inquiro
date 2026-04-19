@@ -1,9 +1,13 @@
 import { create } from "zustand";
 import type {
   ChatTurn,
+  DocsPayloadDTO,
+  FeedDTO,
   InboxItem,
+  InboxQueueDTO,
   IngestEvent,
   IngestProgress,
+  JournalEntryDTO,
   OrgNode,
   OrgSnapshot,
 } from "../../shared/types.js";
@@ -22,6 +26,10 @@ interface OrgStore {
   snapshot: OrgSnapshot | null;
   inbox: InboxItem[];
   events: IngestEvent[];
+  journal: JournalEntryDTO[];
+  inboxQueue: InboxQueueDTO[];
+  feeds: FeedDTO[];
+  docs: DocsPayloadDTO;
   selectedNodeId: string | null;
   rootStatus: RootStatus;
   ingest: {
@@ -37,6 +45,10 @@ interface OrgStore {
   refreshOrg: () => Promise<void>;
   refreshInbox: () => Promise<void>;
   refreshEvents: () => Promise<void>;
+  refreshJournal: () => Promise<void>;
+  refreshInboxQueue: () => Promise<void>;
+  refreshFeeds: () => Promise<void>;
+  refreshDocs: () => Promise<void>;
   setSelected: (id: string | null) => void;
   runIngest: (files: string[]) => Promise<void>;
   appendStdout: (chunk: string) => void;
@@ -52,6 +64,10 @@ export const useOrgStore = create<OrgStore>((set, get) => ({
   snapshot: null,
   inbox: [],
   events: [],
+  journal: [],
+  inboxQueue: [],
+  feeds: [],
+  docs: { claudeMd: null, readme: null },
   selectedNodeId: null,
   rootStatus: "unknown",
   ingest: {
@@ -71,8 +87,14 @@ export const useOrgStore = create<OrgStore>((set, get) => ({
   bootstrap: async () => {
     await get().refreshOrg();
     if (get().rootStatus === "ready") {
-      await get().refreshInbox();
-      await get().refreshEvents();
+      await Promise.all([
+        get().refreshInbox(),
+        get().refreshEvents(),
+        get().refreshJournal(),
+        get().refreshInboxQueue(),
+        get().refreshFeeds(),
+        get().refreshDocs(),
+      ]);
     }
     window.inquiro.org.onChanged(() => {
       void get().refreshOrg();
@@ -155,6 +177,38 @@ export const useOrgStore = create<OrgStore>((set, get) => ({
     }
   },
 
+  refreshJournal: async () => {
+    try {
+      set({ journal: await window.inquiro.journal.scan() });
+    } catch (e) {
+      console.error("[journal scan failed]", e);
+    }
+  },
+
+  refreshInboxQueue: async () => {
+    try {
+      set({ inboxQueue: await window.inquiro.inboxQueue.scan() });
+    } catch (e) {
+      console.error("[inbox queue scan failed]", e);
+    }
+  },
+
+  refreshFeeds: async () => {
+    try {
+      set({ feeds: await window.inquiro.feeds.scan() });
+    } catch (e) {
+      console.error("[feeds scan failed]", e);
+    }
+  },
+
+  refreshDocs: async () => {
+    try {
+      set({ docs: await window.inquiro.docs.load() });
+    } catch (e) {
+      console.error("[docs load failed]", e);
+    }
+  },
+
   setSelected: (id) => set({ selectedNodeId: id }),
 
   markRootMissing: () => set({ rootStatus: "missing" }),
@@ -162,8 +216,14 @@ export const useOrgStore = create<OrgStore>((set, get) => ({
   setRootReady: async () => {
     await get().refreshOrg();
     if (get().rootStatus === "ready") {
-      await get().refreshInbox();
-      await get().refreshEvents();
+      await Promise.all([
+        get().refreshInbox(),
+        get().refreshEvents(),
+        get().refreshJournal(),
+        get().refreshInboxQueue(),
+        get().refreshFeeds(),
+        get().refreshDocs(),
+      ]);
     }
   },
 

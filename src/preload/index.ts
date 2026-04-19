@@ -9,6 +9,10 @@ import {
   type ExecResult,
   type AgendaItem,
   type ChatStreamEvent,
+  type JournalEntryDTO,
+  type InboxQueueDTO,
+  type FeedDTO,
+  type DocsPayloadDTO,
 } from "../shared/types.js";
 
 const api: InquiroAPI = {
@@ -61,6 +65,18 @@ const api: InquiroAPI = {
       ipcRenderer.on(IPC.CHAT_STREAM, listener);
       return () => ipcRenderer.off(IPC.CHAT_STREAM, listener);
     },
+  },
+  journal: {
+    scan: () => ipcRenderer.invoke(IPC.JOURNAL_SCAN) as Promise<JournalEntryDTO[]>,
+  },
+  inboxQueue: {
+    scan: () => ipcRenderer.invoke(IPC.INBOX_QUEUE_SCAN) as Promise<InboxQueueDTO[]>,
+  },
+  feeds: {
+    scan: () => ipcRenderer.invoke(IPC.FEEDS_SCAN) as Promise<FeedDTO[]>,
+  },
+  docs: {
+    load: () => ipcRenderer.invoke(IPC.DOCS_LOAD) as Promise<DocsPayloadDTO>,
   },
 };
 

@@ -56,6 +56,8 @@ export interface OrgSnapshot {
     byKind: Record<NodeKind, number>;
     islandIds: string[]; // degree == 0
     topCited: Array<{ id: string; inDegree: number }>;
+    /** Total IDs recorded in .orgids (superset of loaded nodes). */
+    totalIndexedIds: number;
   };
 }
 
@@ -106,6 +108,10 @@ export const IPC = {
   CHAT_ASK: "inquiro:chat:ask",
   CHAT_STREAM: "inquiro:chat:stream",
   CHAT_ABORT: "inquiro:chat:abort",
+  JOURNAL_SCAN: "inquiro:journal:scan",
+  INBOX_QUEUE_SCAN: "inquiro:inboxQueue:scan",
+  FEEDS_SCAN: "inquiro:feeds:scan",
+  DOCS_LOAD: "inquiro:docs:load",
 } as const;
 
 /** A single turn in an ongoing chat — user message or assistant reply. */
@@ -167,6 +173,44 @@ export interface InquiroAPI {
     abort: (askId: string) => Promise<void>;
     onStream: (handler: (e: ChatStreamEvent) => void) => () => void;
   };
+  journal: {
+    scan: () => Promise<JournalEntryDTO[]>;
+  };
+  inboxQueue: {
+    scan: () => Promise<InboxQueueDTO[]>;
+  };
+  feeds: {
+    scan: () => Promise<FeedDTO[]>;
+  };
+  docs: {
+    load: () => Promise<DocsPayloadDTO>;
+  };
+}
+
+export interface JournalEntryDTO {
+  timestamp: string;
+  sortKey: string;
+  body: string;
+  line: number;
+}
+export interface InboxQueueDTO {
+  state: string;
+  title: string;
+  source?: string;
+  captured?: string;
+  closed?: string;
+  line: number;
+}
+export interface FeedDTO {
+  section: string;
+  subsection?: string;
+  url: string;
+  tags: string[];
+  line: number;
+}
+export interface DocsPayloadDTO {
+  claudeMd: string | null;
+  readme: string | null;
 }
 
 /** Result of sandboxed code execution (from a NodeDetail code block). */

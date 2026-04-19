@@ -1,0 +1,109 @@
+.journal {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 24px 60px;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.journal__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--warm-gray);
+}
+.journal__title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 36px;
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: -0.4px;
+}
+.journal__sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin: 4px 0 0;
+  letter-spacing: 0.06em;
+}
+
+.journal__empty {
+  text-align: center;
+  padding: 80px 20px;
+}
+.journal__empty-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 22px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.journal__empty-sub {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--muted);
+}
+.journal__empty code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: color-mix(in srgb, var(--muted) 12%, transparent);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+.journal__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.journal__day-head {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--accent-coral);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--accent-coral) 32%, transparent);
+}
+
+.journal__entry {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 18px;
+  padding: 14px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--warm-gray) 50%, transparent);
+}
+.journal__entry:last-child { border-bottom: 0; }
+
+.journal__entry-time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  padding-top: 4px;
+}
+
+.journal__entry-body {
+  font-family: var(--font-serif);
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--ink);
+  word-wrap: break-word;
+}
+.journal__entry-body p { margin: 0 0 10px; }
+.journal__entry-body p:last-child { margin-bottom: 0; }
+.journal__entry-body strong { font-weight: 600; }
+.journal__entry-body em { font-style: italic; color: var(--accent-coral); }
+.journal__entry-body code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--muted) 10%, transparent);
+  padding: 1px 4px;
+  border-radius: 2px;
+}
